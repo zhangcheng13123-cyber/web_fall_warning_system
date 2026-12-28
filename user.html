@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="demo-data.js"></script>
+    <script src="demo-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>用户管理 - 跌倒事件监测预警与协同处置平台</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="css/main.css?v=20261228c8">
+</head>
+<body>
+
+<div class="app-shell">
+
+<div>
+<header class="topnav">
+    <a class="brand-pill" href="home.html">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5 4.5 5.8v5.4c0 4.6 3.1 8.7 7.5 10.3 4.4-1.6 7.5-5.7 7.5-10.3V5.8L12 2.5Z"/>
+                <circle cx="12" cy="11.5" r="2.4"/>
+                <path d="M12 9.1V6.2M12 13.9v2.9M9.6 11.5H6.7M14.4 11.5h2.9"/>
+            </svg>
+        </span>
+        <span>跌倒预警平台<small>监测预警与协同处置</small></span>
+    </a>
+
+    <nav class="nav-pills">
+        <a href="home.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>总览</span></a>
+        <a href="monitor.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+            <span>实时监测</span></a>
+        <a href="event.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>跌倒事件</span></a>
+        <a href="alert.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8Z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+            <span>预警通知</span></a>
+        <a href="elder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M17 11h4M19 9v4"/></svg>
+            <span>老人档案</span></a>
+        <a href="device.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h.01M11 8h.01M15 8h.01M7 12h10"/></svg>
+            <span>设备管理</span></a>
+        <a href="replay.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.8 1.8"/></svg>
+            <span>仿真回放</span></a>
+        <a href="stat.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>
+            <span>统计报表</span></a>
+        <a href="user.html" class=" active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 8h4M19 6v4"/></svg>
+            <span>用户管理</span></a>
+        <a href="log.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg>
+            <span>操作日志</span></a>
+    </nav>
+
+    <div class="nav-right">
+        <span class="topbar-clock" id="topbarClock"></span>
+        <div class="user-pill">
+            <span class="user-avatar" id="userAvatar">用</span>
+            <div class="user-meta">
+                <span class="name">系统管理员</span>
+                <span class="role">ADMIN</span>
+            </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="fg.logout()" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+    </div>
+</header>
+</div>
+
+<main class="content">
+    <header class="topbar">
+    <div class="page-title-wrap">
+        <h1>用户管理</h1>
+        <div class="crumb">跌倒事件监测预警与协同处置平台 / <span>用户管理</span></div>
+    </div>
+    <div class="live-pill"><span class="pulse"></span>系统运行中 · 实时监测已启用</div>
+</header>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="filter-bar">
+                <div>
+                    <label class="form-label" for="keyword">账号 / 姓名</label>
+                    <input type="text" class="form-control" id="keyword" placeholder="关键字">
+                </div>
+                <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
+                <button type="button" class="btn btn-outline-secondary" id="resetBtn">重置</button>
+                <button type="button" class="btn btn-primary ms-auto" id="addBtn">新增用户</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">用户列表</span>
+            <div class="panel-tools">
+                <span class="text-muted small" id="totalTip"></span>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="exportBtn">导出 CSV</button>
+            </div>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>账号</th>
+                        <th>姓名</th>
+                        <th>角色</th>
+                        <th>手机号</th>
+                        <th>邮箱</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="userBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">新增用户</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="userId">
+                <div class="mb-3">
+                    <label class="form-label" for="username">登录账号</label>
+                    <input type="text" class="form-control" id="username">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">密码（留空则保持不变，新增时默认 123456）</label>
+                    <input type="password" class="form-control" id="password">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="realName">姓名</label>
+                    <input type="text" class="form-control" id="realName">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="roleCode">角色</label>
+                    <select class="form-select" id="roleCode">
+                        <option value="ADMIN">ADMIN 管理员</option>
+                        <option value="NURSE">NURSE 护理员</option>
+                        <option value="FAMILY">FAMILY 家属</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="phone">手机号</label>
+                    <input type="text" class="form-control" id="phone">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="email">邮箱</label>
+                    <input type="text" class="form-control" id="email">
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" for="userStatus">状态</label>
+                    <select class="form-select" id="userStatus">
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="saveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js?v=20261228c8"></script>
+<script>
+    const modal = new bootstrap.Modal(document.getElementById('userModal'));
+    const ROLE_TONE = {ADMIN: 'primary', NURSE: 'info', FAMILY: 'warning'};
+    const ROLE_NAME = {ADMIN: '管理员', NURSE: '护理员', FAMILY: '家属'};
+    let cache = [];
+
+    async function loadList() {
+        const params = {keyword: document.getElementById('keyword').value.trim()};
+        cache = await fg.api.get('/api/user' + fg.qs(params));
+        document.getElementById('totalTip').textContent = '共 ' + cache.length + ' 个账号';
+        document.getElementById('userBody').innerHTML = cache.length === 0
+            ? '<tr><td colspan="9" class="empty-tip">暂无数据</td></tr>'
+            : cache.map(function (u) {
+                return '<tr>' +
+                    '<td>' + u.id + '</td>' +
+                    '<td class="mono"><strong>' + fg.esc(u.username) + '</strong></td>' +
+                    '<td>' + fg.esc(u.realName) + '</td>' +
+                    '<td>' + fg.toneBadge((ROLE_NAME[u.roleCode] || u.roleCode) + ' · ' + u.roleCode, ROLE_TONE[u.roleCode]) + '</td>' +
+                    '<td class="mono">' + fg.esc(u.phone) + '</td>' +
+                    '<td>' + fg.esc(u.email) + '</td>' +
+                    '<td>' + (u.status === 1 ? fg.toneBadge('启用', 'success') : fg.toneBadge('禁用', 'neutral')) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(u.createTime) + '</td>' +
+                    '<td>' +
+                    '<button class="btn btn-sm btn-outline-primary me-1" onclick="edit(' + u.id + ')">修改</button>' +
+                    '<button class="btn btn-sm btn-outline-warning" onclick="toggle(' + u.id + ', ' +
+                    (u.status === 1 ? 0 : 1) + ')">' + (u.status === 1 ? '停用' : '启用') + '</button>' +
+                    '</td></tr>';
+            }).join('');
+    }
+
+    function fill(user) {
+        document.getElementById('userId').value = user ? user.id : '';
+        document.getElementById('username').value = user ? user.username : '';
+        document.getElementById('password').value = '';
+        document.getElementById('realName').value = user ? user.realName : '';
+        document.getElementById('roleCode').value = user ? user.roleCode : 'NURSE';
+        document.getElementById('phone').value = user ? user.phone || '' : '';
+        document.getElementById('email').value = user ? user.email || '' : '';
+        document.getElementById('userStatus').value = user ? user.status : 1;
+    }
+
+    function edit(id) {
+        const user = cache.find(function (item) {
+            return item.id === id;
+        });
+        document.getElementById('modalTitle').textContent = '修改用户';
+        fill(user);
+        modal.show();
+    }
+
+    async function toggle(id, status) {
+        if (status === 0 && !await fg.confirmDialog('停用后该账号将无法登录，是否继续？', '停用账号')) {
+            return;
+        }
+        try {
+            await fg.api.put('/api/user/' + id + '/status', {status: status});
+            fg.toast(status === 1 ? '已启用' : '已停用');
+            loadList();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    }
+
+    document.getElementById('addBtn').addEventListener('click', function () {
+        document.getElementById('modalTitle').textContent = '新增用户';
+        fill(null);
+        modal.show();
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async function () {
+        const id = document.getElementById('userId').value;
+        const password = document.getElementById('password').value;
+        const body = {
+            username: document.getElementById('username').value.trim(),
+            passwordHash: password ? password : null,
+            realName: document.getElementById('realName').value.trim(),
+            roleCode: document.getElementById('roleCode').value,
+            phone: document.getElementById('phone').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            status: Number(document.getElementById('userStatus').value)
+        };
+        if (!body.username || !body.realName) {
+            fg.toast('请填写账号与姓名', true);
+            return;
+        }
+        try {
+            if (id) {
+                await fg.api.put('/api/user/' + id, body);
+            } else {
+                await fg.api.post('/api/user', body);
+            }
+            fg.toast('保存成功');
+            modal.hide();
+            loadList();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    });
+
+    document.getElementById('keyword').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') fg.guard(loadList());
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', function () {
+        fg.guard(loadList());
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        document.getElementById('keyword').value = '';
+        fg.guard(loadList());
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        fg.exportCsv('系统用户.csv',
+            ['ID', '账号', '姓名', '角色', '手机号', '邮箱', '状态', '创建时间'],
+            cache.map(function (u) {
+                return [u.id, u.username, u.realName, u.roleCode, u.phone, u.email,
+                    u.status === 1 ? '启用' : '禁用', fg.fmtTime(u.createTime)];
+            }));
+    });
+
+    fg.guard(loadList());
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="demo-data.js"></script>
+    <script src="demo-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>设备管理 - 跌倒事件监测预警与协同处置平台</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="css/main.css?v=20261228c8">
+</head>
+<body>
+
+<div class="app-shell">
+
+<div>
+<header class="topnav">
+    <a class="brand-pill" href="home.html">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5 4.5 5.8v5.4c0 4.6 3.1 8.7 7.5 10.3 4.4-1.6 7.5-5.7 7.5-10.3V5.8L12 2.5Z"/>
+                <circle cx="12" cy="11.5" r="2.4"/>
+                <path d="M12 9.1V6.2M12 13.9v2.9M9.6 11.5H6.7M14.4 11.5h2.9"/>
+            </svg>
+        </span>
+        <span>跌倒预警平台<small>监测预警与协同处置</small></span>
+    </a>
+
+    <nav class="nav-pills">
+        <a href="home.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>总览</span></a>
+        <a href="monitor.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+            <span>实时监测</span></a>
+        <a href="event.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>跌倒事件</span></a>
+        <a href="alert.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8Z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+            <span>预警通知</span></a>
+        <a href="elder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M17 11h4M19 9v4"/></svg>
+            <span>老人档案</span></a>
+        <a href="device.html" class=" active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h.01M11 8h.01M15 8h.01M7 12h10"/></svg>
+            <span>设备管理</span></a>
+        <a href="replay.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.8 1.8"/></svg>
+            <span>仿真回放</span></a>
+        <a href="stat.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>
+            <span>统计报表</span></a>
+        <a href="user.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 8h4M19 6v4"/></svg>
+            <span>用户管理</span></a>
+        <a href="log.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg>
+            <span>操作日志</span></a>
+    </nav>
+
+    <div class="nav-right">
+        <span class="topbar-clock" id="topbarClock"></span>
+        <div class="user-pill">
+            <span class="user-avatar" id="userAvatar">用</span>
+            <div class="user-meta">
+                <span class="name">系统管理员</span>
+                <span class="role">ADMIN</span>
+            </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="fg.logout()" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+    </div>
+</header>
+</div>
+
+<main class="content">
+    <header class="topbar">
+    <div class="page-title-wrap">
+        <h1>设备管理</h1>
+        <div class="crumb">跌倒事件监测预警与协同处置平台 / <span>设备管理</span></div>
+    </div>
+    <div class="live-pill"><span class="pulse"></span>系统运行中 · 实时监测已启用</div>
+</header>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="filter-bar">
+                <div>
+                    <label class="form-label" for="keyword">编号 / 位置 / 老人</label>
+                    <input type="text" class="form-control" id="keyword" placeholder="关键字">
+                </div>
+                <div>
+                    <label class="form-label" for="onlineStatus">在线状态</label>
+                    <select class="form-select" id="onlineStatus">
+                        <option value="">全部</option>
+                        <option value="1">在线</option>
+                        <option value="0">离线</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
+                <button type="button" class="btn btn-outline-secondary" id="resetBtn">重置</button>
+                <button type="button" class="btn btn-primary ms-auto" id="addBtn">新增设备</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">设备台账</span>
+            <div class="panel-tools">
+                <span class="text-muted small" id="totalTip"></span>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="exportBtn">导出 CSV</button>
+            </div>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>设备编号</th>
+                        <th>型号</th>
+                        <th>安装位置</th>
+                        <th>绑定老人</th>
+                        <th>在线状态</th>
+                        <th>最后心跳</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="deviceBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal fade" id="deviceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">新增设备</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="deviceId">
+                <div class="mb-3">
+                    <label class="form-label" for="deviceNo">设备编号（格式 RD-XX-000）</label>
+                    <input type="text" class="form-control" id="deviceNo" placeholder="RD-WB-012">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="model">设备型号</label>
+                    <input type="text" class="form-control" id="model" value="MW-60G-A">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="installLocation">安装位置</label>
+                    <input type="text" class="form-control" id="installLocation" placeholder="1号楼101室">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="elderId">绑定老人</label>
+                    <select class="form-select" id="elderId"></select>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" for="deviceOnline">在线状态</label>
+                    <select class="form-select" id="deviceOnline">
+                        <option value="1">在线</option>
+                        <option value="0">离线</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="saveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js?v=20261228c8"></script>
+<script>
+    const modal = new bootstrap.Modal(document.getElementById('deviceModal'));
+    let cache = [];
+    let elders = [];
+
+    async function loadList() {
+        const params = {
+            keyword: document.getElementById('keyword').value.trim(),
+            onlineStatus: document.getElementById('onlineStatus').value
+        };
+        cache = await fg.api.get('/api/device' + fg.qs(params));
+        render();
+    }
+
+    async function loadElders() {
+        elders = await fg.api.get('/api/elder');
+        document.getElementById('elderId').innerHTML = '<option value="">未绑定</option>' +
+            elders.map(function (e) {
+                return '<option value="' + e.id + '">' + fg.esc(e.name) + '（' + fg.esc(e.roomNo) + '）</option>';
+            }).join('');
+    }
+
+    function render() {
+        document.getElementById('totalTip').textContent = '共 ' + cache.length + ' 台';
+        document.getElementById('deviceBody').innerHTML = cache.length === 0
+            ? '<tr><td colspan="8" class="empty-tip">暂无数据</td></tr>'
+            : cache.map(function (d) {
+                const online = d.onlineStatus === 1;
+                return '<tr>' +
+                    '<td>' + d.id + '</td>' +
+                    '<td class="mono"><span class="status-dot ' + (online ? 'online' : 'offline') + '"></span>' + fg.esc(d.deviceNo) + '</td>' +
+                    '<td class="mono">' + fg.esc(d.model) + '</td>' +
+                    '<td>' + fg.esc(d.installLocation) + '</td>' +
+                    '<td>' + fg.esc(d.elderName || '未绑定') + '</td>' +
+                    '<td>' + (online ? fg.toneBadge('在线', 'success') : fg.toneBadge('离线', 'neutral')) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(d.lastHeartbeat) + '</td>' +
+                    '<td>' +
+                    '<button class="btn btn-sm btn-outline-success me-1" onclick="heartbeat(\'' + fg.esc(d.deviceNo) + '\')">心跳</button>' +
+                    '<button class="btn btn-sm btn-outline-primary me-1" onclick="edit(' + d.id + ')">修改</button>' +
+                    '<button class="btn btn-sm btn-outline-danger" onclick="remove(' + d.id + ')">删除</button>' +
+                    '</td></tr>';
+            }).join('');
+    }
+
+    function fill(device) {
+        document.getElementById('deviceId').value = device ? device.id : '';
+        document.getElementById('deviceNo').value = device ? device.deviceNo : '';
+        document.getElementById('model').value = device ? device.model || '' : 'MW-60G-A';
+        document.getElementById('installLocation').value = device ? device.installLocation || '' : '';
+        document.getElementById('elderId').value = device && device.elderId ? device.elderId : '';
+        document.getElementById('deviceOnline').value = device ? device.onlineStatus : 1;
+    }
+
+    function edit(id) {
+        const device = cache.find(function (item) {
+            return item.id === id;
+        });
+        document.getElementById('modalTitle').textContent = '修改设备';
+        fill(device);
+        modal.show();
+    }
+
+    async function heartbeat(deviceNo) {
+        try {
+            await fg.api.post('/api/device/heartbeat', {deviceNo: deviceNo});
+            fg.toast('心跳已上报');
+            loadList();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    }
+
+    async function remove(id) {
+        if (!await fg.confirmDialog('确认删除该设备？关联事件中的设备引用将置空。', '删除设备')) {
+            return;
+        }
+        try {
+            await fg.api.del('/api/device/' + id);
+            fg.toast('删除成功');
+            loadList();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    }
+
+    document.getElementById('addBtn').addEventListener('click', function () {
+        document.getElementById('modalTitle').textContent = '新增设备';
+        fill(null);
+        modal.show();
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async function () {
+        const id = document.getElementById('deviceId').value;
+        const elderValue = document.getElementById('elderId').value;
+        const body = {
+            deviceNo: document.getElementById('deviceNo').value.trim(),
+            model: document.getElementById('model').value.trim(),
+            installLocation: document.getElementById('installLocation').value.trim(),
+            elderId: elderValue ? Number(elderValue) : null,
+            onlineStatus: Number(document.getElementById('deviceOnline').value)
+        };
+        try {
+            if (id) {
+                await fg.api.put('/api/device/' + id, body);
+            } else {
+                await fg.api.post('/api/device', body);
+            }
+            fg.toast('保存成功');
+            modal.hide();
+            loadList();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    });
+
+    document.getElementById('keyword').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') fg.guard(loadList());
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', function () {
+        fg.guard(loadList());
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        document.getElementById('keyword').value = '';
+        document.getElementById('onlineStatus').value = '';
+        fg.guard(loadList());
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        fg.exportCsv('雷达设备台账.csv',
+            ['ID', '设备编号', '型号', '安装位置', '绑定老人', '在线状态', '最后心跳'],
+            cache.map(function (d) {
+                return [d.id, d.deviceNo, d.model, d.installLocation, d.elderName || '',
+                    d.onlineStatus === 1 ? '在线' : '离线', fg.fmtTime(d.lastHeartbeat)];
+            }));
+    });
+
+    fg.guard(loadElders());
+    fg.guard(loadList());
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="demo-data.js"></script>
+    <script src="demo-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>统计报表 - 跌倒事件监测预警与协同处置平台</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="css/main.css?v=20261228c8">
+</head>
+<body>
+
+<div class="app-shell">
+
+<div>
+<header class="topnav">
+    <a class="brand-pill" href="home.html">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5 4.5 5.8v5.4c0 4.6 3.1 8.7 7.5 10.3 4.4-1.6 7.5-5.7 7.5-10.3V5.8L12 2.5Z"/>
+                <circle cx="12" cy="11.5" r="2.4"/>
+                <path d="M12 9.1V6.2M12 13.9v2.9M9.6 11.5H6.7M14.4 11.5h2.9"/>
+            </svg>
+        </span>
+        <span>跌倒预警平台<small>监测预警与协同处置</small></span>
+    </a>
+
+    <nav class="nav-pills">
+        <a href="home.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>总览</span></a>
+        <a href="monitor.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+            <span>实时监测</span></a>
+        <a href="event.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>跌倒事件</span></a>
+        <a href="alert.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8Z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+            <span>预警通知</span></a>
+        <a href="elder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M17 11h4M19 9v4"/></svg>
+            <span>老人档案</span></a>
+        <a href="device.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h.01M11 8h.01M15 8h.01M7 12h10"/></svg>
+            <span>设备管理</span></a>
+        <a href="replay.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.8 1.8"/></svg>
+            <span>仿真回放</span></a>
+        <a href="stat.html" class=" active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>
+            <span>统计报表</span></a>
+        <a href="user.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 8h4M19 6v4"/></svg>
+            <span>用户管理</span></a>
+        <a href="log.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg>
+            <span>操作日志</span></a>
+    </nav>
+
+    <div class="nav-right">
+        <span class="topbar-clock" id="topbarClock"></span>
+        <div class="user-pill">
+            <span class="user-avatar" id="userAvatar">用</span>
+            <div class="user-meta">
+                <span class="name">系统管理员</span>
+                <span class="role">ADMIN</span>
+            </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="fg.logout()" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+    </div>
+</header>
+</div>
+
+<main class="content">
+    <header class="topbar">
+    <div class="page-title-wrap">
+        <h1>统计报表</h1>
+        <div class="crumb">跌倒事件监测预警与协同处置平台 / <span>统计报表</span></div>
+    </div>
+    <div class="live-pill"><span class="pulse"></span>系统运行中 · 实时监测已启用</div>
+</header>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="filter-bar">
+                <div>
+                    <label class="form-label" for="startDate">开始日期</label>
+                    <input type="date" class="form-control" id="startDate">
+                </div>
+                <div>
+                    <label class="form-label" for="endDate">结束日期</label>
+                    <input type="date" class="form-control" id="endDate">
+                </div>
+                <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
+                <button type="button" class="btn btn-outline-secondary" id="resetBtn">重置</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">按日跌倒事件趋势</span>
+            <span class="text-muted small">统计视图 v_fall_stat_daily</span>
+        </div>
+        <div class="panel-body"><div class="chart" id="dailyChart"></div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-header"><span class="panel-title">时段分布</span></div>
+                <div class="panel-body"><div class="chart chart-sm" id="hourChart"></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-header"><span class="panel-title">安装位置分布</span></div>
+                <div class="panel-body"><div class="chart chart-sm" id="locationChart"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-header"><span class="panel-title">严重等级占比</span></div>
+                <div class="panel-body"><div class="chart chart-sm" id="severityChart"></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">按日统计明细</span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="exportBtn">导出 CSV</button>
+                </div>
+                <div class="panel-body p-0">
+                    <div class="table-wrap">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th>统计日期</th>
+                                <th>事件总数</th>
+                                <th>已确认</th>
+                                <th>已驳回</th>
+                                <th>平均确认时长（分钟）</th>
+                            </tr>
+                            </thead>
+                            <tbody id="dailyBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="vendor/echarts.min.js"></script>
+<script src="js/common.js?v=20261228c8"></script>
+<script>
+    let dailyChart;
+    let hourChart;
+    let locationChart;
+    let severityChart;
+    let dailyCache = [];
+    let hourNames = [];
+    let hourValues = [];
+    let locationNames = [];
+    let locationValues = [];
+    const BLUE_PAIRS = [
+        ['#7dd3fc', '#0284c7'],
+        ['#93c5fd', '#1d4ed8'],
+        ['#a5b4fc', '#4f46e5'],
+        ['#67e8f9', '#0e7490'],
+        ['#bfdbfe', '#2563eb'],
+        ['#7c8ff5', '#3730a3'],
+        ['#38bdf8', '#155e75'],
+        ['#bae6fd', '#0369a1'],
+        ['#8197f7', '#1e3a8a'],
+        ['#5bc9ec', '#0e7490']
+    ];
+
+    function pairColor(index) {
+        const pair = BLUE_PAIRS[index % BLUE_PAIRS.length];
+        return 'linear-gradient(180deg, ' + pair[0] + ', ' + pair[1] + ')';
+    }
+
+    const AXIS_LINE = {lineStyle: {color: '#c6ddf8'}};
+    const SPLIT_LINE = {lineStyle: {color: '#e3eefb'}};
+    const AXIS_LABEL = {color: '#55759a', fontSize: 16};
+
+    function initCharts() {
+        dailyChart = echarts.init(document.getElementById('dailyChart'));
+        hourChart = echarts.init(document.getElementById('hourChart'));
+        locationChart = echarts.init(document.getElementById('locationChart'));
+        severityChart = echarts.init(document.getElementById('severityChart'));
+        window.addEventListener('resize', function () {
+            dailyChart.resize();
+            hourChart.resize();
+            locationChart.resize();
+            severityChart.resize();
+        });
+        fg.attachBarZoom(hourChart, {
+            axis: 'x',
+            maxBar: 26,
+            getData: function () {
+                return {names: hourNames, values: hourValues};
+            },
+            getColor: pairColor
+        });
+        fg.attachBarZoom(locationChart, {
+            axis: 'y',
+            maxBar: 18,
+            getData: function () {
+                return {names: locationNames, values: locationValues};
+            },
+            getColor: function (i) {
+                const pair = BLUE_PAIRS[i % BLUE_PAIRS.length];
+                return 'linear-gradient(90deg, ' + pair[0] + ', ' + pair[1] + ')';
+            }
+        });
+    }
+
+    async function loadOverview() {
+        const overview = fg.camelKeys(await fg.api.get('/api/stat/overview'));
+        const kpis = [
+            ['在册老人', overview.elderCount, 'elder', 'primary'],
+            ['设备总数', overview.deviceCount, 'device', 'info'],
+            ['在线设备', overview.onlineDeviceCount, 'online', 'success'],
+            ['事件总数', overview.eventCount, 'event', 'primary'],
+            ['今日事件', overview.todayEventCount, 'today', 'warning'],
+            ['待确认预警', overview.pendingAlertCount, 'pending', 'danger']
+        ];
+        document.getElementById('kpiGrid').innerHTML = kpis.map(function (item) {
+            return fg.kpiCard(item[0], item[1], item[2], item[3]);
+        }).join('');
+    }
+
+    async function loadDaily() {
+        const params = {
+            startDate: document.getElementById('startDate').value,
+            endDate: document.getElementById('endDate').value
+        };
+        dailyCache = (await fg.api.get('/api/stat/daily' + fg.qs(params))).map(fg.camelKeys);
+
+        document.getElementById('dailyBody').innerHTML = dailyCache.length === 0
+            ? '<tr><td colspan="5" class="empty-tip">暂无数据</td></tr>'
+            : dailyCache.map(function (r) {
+                return '<tr>' +
+                    '<td class="mono">' + fg.esc(r.statDate) + '</td>' +
+                    '<td class="mono">' + fg.esc(r.totalCount) + '</td>' +
+                    '<td class="mono">' + fg.esc(r.confirmedCount) + '</td>' +
+                    '<td class="mono">' + fg.esc(r.rejectedCount) + '</td>' +
+                    '<td class="mono">' + fg.esc(r.avgConfirmMinutes) + '</td>' +
+                    '</tr>';
+            }).join('');
+
+        const base = fg.chartBase();
+        const lineSeries = [
+            ['事件总数', 'totalCount', '#1d4ed8', 3.4],
+            ['已确认', 'confirmedCount', '#0e7490', 3],
+            ['已驳回', 'rejectedCount', '#7c8ff5', 3]
+        ];
+        dailyChart.setOption(Object.assign({}, base, {
+            tooltip: Object.assign({}, base.tooltip, {
+                trigger: 'axis',
+                axisPointer: {type: 'line', lineStyle: {color: '#7c8ff5', width: 2}}
+            }),
+            legend: {data: ['事件总数', '已确认', '已驳回'], top: 2, itemWidth: 18, itemHeight: 10, itemGap: 22, textStyle: {color: '#2f4f76', fontSize: 16}},
+            grid: {left: 46, right: 26, top: 56, bottom: 36},
+            xAxis: {type: 'category', data: dailyCache.map(function (r) { return r.statDate; }), axisLine: AXIS_LINE, axisTick: {show: false}, axisLabel: AXIS_LABEL},
+            yAxis: {type: 'value', minInterval: 1, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL},
+            series: lineSeries.map(function (item) {
+                return {
+                    name: item[0],
+                    type: 'line',
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 9,
+                    lineStyle: {width: item[3], color: item[2]},
+                    itemStyle: {color: item[2], borderColor: '#ffffff', borderWidth: 2},
+                    emphasis: {scale: 1.8, focus: 'series', itemStyle: {borderWidth: 3, shadowBlur: 14, shadowColor: 'rgba(29, 78, 216, 0.35)'}},
+                    blur: {lineStyle: {opacity: 0.2}, itemStyle: {opacity: 0.35}},
+                    data: dailyCache.map(function (r) { return r[item[1]]; })
+                };
+            })
+        }), true);
+    }
+
+    async function loadDistributions() {
+        const base = fg.chartBase();
+        const hours = (await fg.api.get('/api/stat/hour')).map(fg.camelKeys);
+        hourNames = hours.map(function (r) { return r.hourOfDay + '时'; });
+        hourValues = hours.map(function (r) { return r.eventCount; });
+        hourChart.setOption(Object.assign({}, base, {
+            tooltip: Object.assign({}, base.tooltip, {
+                trigger: 'axis',
+                axisPointer: {type: 'shadow', shadowStyle: {color: 'rgba(56, 189, 248, 0.14)'}}
+            }),
+            grid: {left: 42, right: 20, top: 26, bottom: 34},
+            xAxis: {type: 'category', data: hourNames, axisLine: AXIS_LINE, axisTick: {show: false}, axisLabel: AXIS_LABEL},
+            yAxis: {type: 'value', minInterval: 1, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL},
+            series: [{
+                name: '事件数',
+                type: 'bar',
+                barMaxWidth: 26,
+                emphasis: {focus: 'series', itemStyle: {shadowBlur: 20, shadowOffsetY: 4, shadowColor: 'rgba(29, 78, 216, 0.42)'}},
+                data: hourValues.map(function (value, i) {
+                    const pair = BLUE_PAIRS[i % BLUE_PAIRS.length];
+                    return {
+                        value: value,
+                        itemStyle: {
+                            borderRadius: [6, 6, 0, 0],
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {offset: 0, color: pair[0]}, {offset: 1, color: pair[1]}
+                            ])
+                        }
+                    };
+                })
+            }]
+        }), true);
+
+        const locations = (await fg.api.get('/api/stat/location')).map(fg.camelKeys);
+        locationNames = locations.map(function (r) { return r.location; });
+        locationValues = locations.map(function (r) { return r.eventCount; });
+        locationChart.setOption(Object.assign({}, base, {
+            tooltip: Object.assign({}, base.tooltip, {
+                trigger: 'axis',
+                axisPointer: {type: 'shadow', shadowStyle: {color: 'rgba(56, 189, 248, 0.14)'}}
+            }),
+            grid: {left: 146, right: 26, top: 26, bottom: 34},
+            xAxis: {type: 'value', minInterval: 1, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL},
+            yAxis: {type: 'category', data: locationNames, axisLine: AXIS_LINE, axisTick: {show: false}, axisLabel: AXIS_LABEL},
+            series: [{
+                name: '事件数',
+                type: 'bar',
+                barMaxWidth: 18,
+                emphasis: {focus: 'series', itemStyle: {shadowBlur: 20, shadowOffsetX: 4, shadowColor: 'rgba(29, 78, 216, 0.42)'}},
+                data: locationValues.map(function (value, i) {
+                    const pair = BLUE_PAIRS[i % BLUE_PAIRS.length];
+                    return {
+                        value: value,
+                        itemStyle: {
+                            borderRadius: [0, 6, 6, 0],
+                            color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                {offset: 0, color: pair[0]}, {offset: 1, color: pair[1]}
+                            ])
+                        }
+                    };
+                })
+            }]
+        }), true);
+
+        const severities = (await fg.api.get('/api/stat/severity')).map(fg.camelKeys);
+        const SEV_COLOR = {HIGH: '#1e3a8a', MEDIUM: '#0284c7', LOW: '#7c8ff5'};
+        severityChart.setOption(Object.assign({}, base, {
+            tooltip: Object.assign({}, base.tooltip, {trigger: 'item', formatter: '{b}: {c} 条 ({d}%)'}),
+            legend: {bottom: 4, data: ['HIGH', 'MEDIUM', 'LOW'], itemWidth: 16, itemHeight: 12, itemGap: 20, textStyle: {color: '#2f4f76', fontSize: 16}},
+            series: [{
+                name: '严重等级',
+                type: 'pie',
+                radius: ['44%', '66%'],
+                center: ['50%', '44%'],
+                itemStyle: {borderColor: '#ffffff', borderWidth: 3, borderRadius: 8},
+                label: {formatter: '{b}\n{d}%', color: '#2f4f76', fontSize: 16, lineHeight: 22},
+                emphasis: {
+                    scale: true,
+                    scaleSize: 10,
+                    focus: 'self',
+                    itemStyle: {shadowBlur: 22, shadowColor: 'rgba(30, 58, 138, 0.38)'},
+                    label: {fontSize: 17, fontWeight: 700, color: '#1e3a8a'}
+                },
+                blur: {itemStyle: {opacity: 0.35}},
+                data: severities.map(function (r) {
+                    return {name: r.severity, value: r.eventCount, itemStyle: {color: SEV_COLOR[r.severity] || '#2563eb'}};
+                })
+            }]
+        }), true);
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', function () {
+        fg.guard(loadDaily());
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = '';
+        fg.guard(loadDaily());
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        fg.exportCsv('按日统计明细.csv',
+            ['统计日期', '事件总数', '已确认', '已驳回', '平均确认时长（分钟）'],
+            dailyCache.map(function (r) {
+                return [r.statDate, r.totalCount, r.confirmedCount, r.rejectedCount, r.avgConfirmMinutes];
+            }));
+    });
+
+    initCharts();
+    fg.guard(loadOverview());
+    fg.guard(loadDaily());
+    fg.guard(loadDistributions());
+</script>
+</div>
+</body>
+</html>

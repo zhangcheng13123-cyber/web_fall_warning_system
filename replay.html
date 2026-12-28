@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="demo-data.js"></script>
+    <script src="demo-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>仿真回放 - 跌倒事件监测预警与协同处置平台</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="css/main.css?v=20261228c8">
+</head>
+<body>
+
+<div class="app-shell">
+
+<div>
+<header class="topnav">
+    <a class="brand-pill" href="home.html">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5 4.5 5.8v5.4c0 4.6 3.1 8.7 7.5 10.3 4.4-1.6 7.5-5.7 7.5-10.3V5.8L12 2.5Z"/>
+                <circle cx="12" cy="11.5" r="2.4"/>
+                <path d="M12 9.1V6.2M12 13.9v2.9M9.6 11.5H6.7M14.4 11.5h2.9"/>
+            </svg>
+        </span>
+        <span>跌倒预警平台<small>监测预警与协同处置</small></span>
+    </a>
+
+    <nav class="nav-pills">
+        <a href="home.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>总览</span></a>
+        <a href="monitor.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+            <span>实时监测</span></a>
+        <a href="event.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>跌倒事件</span></a>
+        <a href="alert.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8Z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+            <span>预警通知</span></a>
+        <a href="elder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M17 11h4M19 9v4"/></svg>
+            <span>老人档案</span></a>
+        <a href="device.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h.01M11 8h.01M15 8h.01M7 12h10"/></svg>
+            <span>设备管理</span></a>
+        <a href="replay.html" class=" active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.8 1.8"/></svg>
+            <span>仿真回放</span></a>
+        <a href="stat.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>
+            <span>统计报表</span></a>
+        <a href="user.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 8h4M19 6v4"/></svg>
+            <span>用户管理</span></a>
+        <a href="log.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg>
+            <span>操作日志</span></a>
+    </nav>
+
+    <div class="nav-right">
+        <span class="topbar-clock" id="topbarClock"></span>
+        <div class="user-pill">
+            <span class="user-avatar" id="userAvatar">用</span>
+            <div class="user-meta">
+                <span class="name">系统管理员</span>
+                <span class="role">ADMIN</span>
+            </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="fg.logout()" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+    </div>
+</header>
+</div>
+
+<main class="content">
+    <header class="topbar">
+    <div class="page-title-wrap">
+        <h1>仿真回放</h1>
+        <div class="crumb">跌倒事件监测预警与协同处置平台 / <span>仿真回放</span></div>
+    </div>
+    <div class="live-pill"><span class="pulse"></span>系统运行中 · 实时监测已启用</div>
+</header>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">数据集元数据（只读解析 split.json）</span>
+            <div class="panel-tools">
+                <select class="form-select form-select-sm" id="splitGroup" style="width: 140px;">
+                    <option value="">全部分组</option>
+                    <option value="train">train</option>
+                    <option value="control">control</option>
+                    <option value="score">score</option>
+                    <option value="holdout">holdout</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="manifestBtn">刷新</button>
+                <button type="button" class="btn btn-sm btn-primary" id="importBtn">导入元数据</button>
+            </div>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>数据集</th>
+                        <th>分组</th>
+                        <th>协议</th>
+                        <th>受试者</th>
+                        <th>录音条数</th>
+                        <th>来源 SHA-256</th>
+                        <th>导入时间</th>
+                    </tr>
+                    </thead>
+                    <tbody id="manifestBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">新建回放会话</span>
+            <span class="text-muted small">事件按协议分级入库并进入预警链路</span>
+        </div>
+        <div class="panel-body">
+            <div class="filter-bar">
+                <div style="min-width: 220px;">
+                    <label class="form-label" for="sessionName">会话名称</label>
+                    <input type="text" class="form-control" id="sessionName" placeholder="留空则自动命名">
+                </div>
+                <div style="min-width: 260px;">
+                    <label class="form-label" for="manifestId">数据集元数据</label>
+                    <select class="form-select" id="manifestId"></select>
+                </div>
+                <div>
+                    <label class="form-label" for="speed">回放倍速</label>
+                    <select class="form-select" id="speed">
+                        <option value="1">1 倍速（每条 60 秒）</option>
+                        <option value="10">10 倍速（每条 6 秒）</option>
+                        <option value="30">30 倍速（每条 2 秒）</option>
+                        <option value="60" selected>60 倍速（每条 1 秒）</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-primary" id="createBtn">开始回放</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">回放会话</span>
+            <span class="text-muted small">运行中的会话每 5 秒刷新</span>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>会话名称</th>
+                        <th>分组 / 协议</th>
+                        <th>倍速</th>
+                        <th>状态</th>
+                        <th style="min-width: 190px;">进度</th>
+                        <th>开始时间</th>
+                        <th>结束时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="sessionBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js?v=20261228c8"></script>
+<script>
+    let manifests = [];
+
+    function protocolHtml(protocol) {
+        const p = String(protocol || '').toLowerCase();
+        const cls = ['fall', 'lie', 'sit', 'walk'].indexOf(p) >= 0 ? p : '';
+        return '<span class="protocol-tag ' + cls + '">' + fg.esc(protocol) + '</span>';
+    }
+
+    async function loadManifests() {
+        const params = {splitGroup: document.getElementById('splitGroup').value};
+        manifests = await fg.api.get('/api/replay/manifest' + fg.qs(params));
+        document.getElementById('manifestBody').innerHTML = manifests.length === 0
+            ? '<tr><td colspan="8" class="empty-tip">暂无元数据，请先导入</td></tr>'
+            : manifests.map(function (m) {
+                return '<tr>' +
+                    '<td>' + m.id + '</td>' +
+                    '<td>' + fg.esc(m.datasetName) + '</td>' +
+                    '<td><span class="fg-badge tone-primary">' + fg.esc(m.splitGroup) + '</span></td>' +
+                    '<td>' + protocolHtml(m.protocol) + '</td>' +
+                    '<td class="mono">' + fg.esc(m.subjectIds) + '</td>' +
+                    '<td class="mono">' + fg.esc(m.recordingCount) + '</td>' +
+                    '<td class="text-truncate mono" style="max-width: 180px;" title="' + fg.esc(m.sourceSha256) + '">' +
+                    fg.esc(m.sourceSha256) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(m.importTime) + '</td>' +
+                    '</tr>';
+            }).join('');
+
+        const select = document.getElementById('manifestId');
+        const current = select.value;
+        select.innerHTML = manifests.map(function (m) {
+            return '<option value="' + m.id + '">' + fg.esc(m.splitGroup) + ' / ' + fg.esc(m.protocol) +
+                '（' + fg.esc(m.recordingCount) + ' 条）</option>';
+        }).join('');
+        if (current) {
+            select.value = current;
+        }
+    }
+
+    async function loadSessions() {
+        const sessions = await fg.api.get('/api/replay/session');
+        document.getElementById('sessionBody').innerHTML = sessions.length === 0
+            ? '<tr><td colspan="9" class="empty-tip">暂无会话</td></tr>'
+            : sessions.map(function (s) {
+                const total = s.totalCount || 0;
+                const cursor = s.cursor || 0;
+                const percent = total > 0 ? Math.min(100, Math.round(cursor * 100 / total)) : 0;
+                const running = s.status === 'RUNNING';
+                const paused = s.status === 'PAUSED';
+                return '<tr>' +
+                    '<td>' + s.id + '</td>' +
+                    '<td><strong>' + fg.esc(s.sessionName) + '</strong></td>' +
+                    '<td>' + fg.esc(s.splitGroup) + ' / ' + protocolHtml(s.protocol) + '</td>' +
+                    '<td class="mono">' + fg.esc(s.speed) + '×</td>' +
+                    '<td>' + fg.badge(fg.REPLAY_STATUS, s.status) + '</td>' +
+                    '<td><div class="progress progress-thin"><div class="progress-bar" style="width:' + percent + '%"></div></div>' +
+                    '<span class="small text-muted mono">' + cursor + ' / ' + total + '（' + percent + '%）</span></td>' +
+                    '<td class="mono">' + fg.fmtTime(s.startTime) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(s.endTime) + '</td>' +
+                    '<td>' +
+                    (running ? '<button class="btn btn-sm btn-outline-warning me-1" onclick="control(' + s.id + ', \'pause\')">暂停</button>' : '') +
+                    (paused ? '<button class="btn btn-sm btn-outline-success me-1" onclick="control(' + s.id + ', \'resume\')">继续</button>' : '') +
+                    (running || paused ? '<button class="btn btn-sm btn-outline-secondary me-1" onclick="control(' + s.id + ', \'stop\')">停止</button>' : '') +
+                    (running ? '<button class="btn btn-sm btn-outline-primary" onclick="control(' + s.id + ', \'step\')">单步</button>' : '') +
+                    '</td></tr>';
+            }).join('');
+    }
+
+    async function control(id, action) {
+        if (action === 'stop' && !await fg.confirmDialog('停止后会话游标不再推进，是否继续？', '停止回放')) {
+            return;
+        }
+        try {
+            await fg.api.post('/api/replay/session/' + id + '/' + action, {});
+            fg.toast('操作已执行');
+            loadSessions();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    }
+
+    document.getElementById('manifestBtn').addEventListener('click', function () {
+        fg.guard(loadManifests());
+    });
+
+    document.getElementById('splitGroup').addEventListener('change', function () {
+        fg.guard(loadManifests());
+    });
+
+    document.getElementById('importBtn').addEventListener('click', async function () {
+        try {
+            const count = await fg.api.post('/api/replay/import', {});
+            fg.toast('已导入 ' + count + ' 条元数据');
+            loadManifests();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    });
+
+    document.getElementById('createBtn').addEventListener('click', async function () {
+        const manifestId = document.getElementById('manifestId').value;
+        if (!manifestId) {
+            fg.toast('请先导入并选择数据集元数据', true);
+            return;
+        }
+        try {
+            await fg.api.post('/api/replay/session', {
+                sessionName: document.getElementById('sessionName').value.trim(),
+                manifestId: Number(manifestId),
+                speed: Number(document.getElementById('speed').value)
+            });
+            fg.toast('回放会话已启动');
+            loadSessions();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    });
+
+    fg.guard(loadManifests());
+    fg.guard(loadSessions());
+    window.setInterval(function () {
+        loadSessions().catch(function () {
+        });
+    }, 5000);
+</script>
+</div>
+</body>
+</html>

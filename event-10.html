@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="demo-data.js"></script>
+    <script src="demo-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>事件详情 - 跌倒事件监测预警与协同处置平台</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="css/main.css?v=20261228c8">
+</head>
+<body>
+
+<div class="app-shell">
+
+<div>
+<header class="topnav">
+    <a class="brand-pill" href="home.html">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5 4.5 5.8v5.4c0 4.6 3.1 8.7 7.5 10.3 4.4-1.6 7.5-5.7 7.5-10.3V5.8L12 2.5Z"/>
+                <circle cx="12" cy="11.5" r="2.4"/>
+                <path d="M12 9.1V6.2M12 13.9v2.9M9.6 11.5H6.7M14.4 11.5h2.9"/>
+            </svg>
+        </span>
+        <span>跌倒预警平台<small>监测预警与协同处置</small></span>
+    </a>
+
+    <nav class="nav-pills">
+        <a href="home.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>总览</span></a>
+        <a href="monitor.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+            <span>实时监测</span></a>
+        <a href="event.html" class=" active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>跌倒事件</span></a>
+        <a href="alert.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8Z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+            <span>预警通知</span></a>
+        <a href="elder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M17 11h4M19 9v4"/></svg>
+            <span>老人档案</span></a>
+        <a href="device.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h.01M11 8h.01M15 8h.01M7 12h10"/></svg>
+            <span>设备管理</span></a>
+        <a href="replay.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.8 1.8"/></svg>
+            <span>仿真回放</span></a>
+        <a href="stat.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>
+            <span>统计报表</span></a>
+        <a href="user.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 8h4M19 6v4"/></svg>
+            <span>用户管理</span></a>
+        <a href="log.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg>
+            <span>操作日志</span></a>
+    </nav>
+
+    <div class="nav-right">
+        <span class="topbar-clock" id="topbarClock"></span>
+        <div class="user-pill">
+            <span class="user-avatar" id="userAvatar">用</span>
+            <div class="user-meta">
+                <span class="name">系统管理员</span>
+                <span class="role">ADMIN</span>
+            </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="fg.logout()" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+    </div>
+</header>
+</div>
+
+<main class="content">
+    <header class="topbar">
+    <div class="page-title-wrap">
+        <h1>事件详情</h1>
+        <div class="crumb">跌倒事件监测预警与协同处置平台 / <span>事件详情</span></div>
+    </div>
+    <div class="live-pill"><span class="pulse"></span>系统运行中 · 实时监测已启用</div>
+</header>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">事件信息</span>
+            <a class="btn btn-sm btn-outline-secondary" href="event.html">返回列表</a>
+        </div>
+        <div class="panel-body">
+            <table class="table table-bordered" id="eventTable">
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">协同处置</span>
+            <span class="text-muted small">确认与驳回作用于当前待确认预警</span>
+        </div>
+        <div class="panel-body">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" class="btn btn-outline-primary" id="claimBtn">认领事件</button>
+                <button type="button" class="btn btn-outline-primary" id="handleBtn">登记处置</button>
+                <button type="button" class="btn btn-outline-dark" id="archiveBtn">归档事件</button>
+                <button type="button" class="btn btn-primary" id="confirmBtn">确认预警</button>
+                <button type="button" class="btn btn-secondary" id="rejectBtn">驳回预警</button>
+            </div>
+            <div class="row g-2 align-items-center">
+                <div class="col-md-8">
+                    <label class="form-label" for="remark">处置备注</label>
+                    <input type="text" class="form-control" id="remark" placeholder="填写现场核实情况或处置说明">
+                </div>
+                <div class="col-md-4 text-muted small">
+                    所有操作同步写入事件处置时间线
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 align-self-start">
+            <div class="panel">
+                <div class="panel-header"><span class="panel-title">预警记录</span></div>
+                <div class="panel-body p-0">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>接收人</th>
+                                <th>发送状态</th>
+                                <th>确认状态</th>
+                                <th>确认人</th>
+                                <th>确认时间</th>
+                                <th>升级对象</th>
+                            </tr>
+                            </thead>
+                            <tbody id="alertBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 align-self-start">
+            <div class="panel">
+                <div class="panel-header"><span class="panel-title">处置时间线</span></div>
+                <div class="panel-body">
+                    <ul class="timeline" id="timelineList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js?v=20261228c8"></script>
+<script>
+    const eventId = 10;
+
+    async function loadDetail() {
+        const data = await fg.api.get('/api/event/' + eventId);
+        const e = data.event;
+
+        const rows = [
+            ['事件编号', e.eventNo],
+            ['老人', e.elderName],
+            ['房间', e.roomNo],
+            ['设备编号', e.deviceNo],
+            ['发生时间', fg.fmtTime(e.eventTime)],
+            ['置信度', e.confidence],
+            ['来源', e.sourceType],
+            ['数据集录音编号', e.datasetRecordingId],
+            ['严重等级', fg.badge(fg.SEVERITY, e.severity)],
+            ['事件状态', fg.badge(fg.EVENT_STATUS, e.status)],
+            ['入库时间', fg.fmtTime(e.createTime)]
+        ];
+        document.querySelector('#eventTable tbody').innerHTML = rows.map(function (row) {
+            const raw = row[0].indexOf('等级') >= 0 || row[0].indexOf('状态') >= 0;
+            return '<tr><th>' + row[0] + '</th><td>' +
+                (raw ? row[1] : (row[0].indexOf('编号') >= 0 || row[0].indexOf('时间') >= 0 || row[0].indexOf('置信度') >= 0
+                    ? '<span class="mono">' + fg.esc(row[1]) + '</span>' : fg.esc(row[1]))) + '</td></tr>';
+        }).join('');
+
+        const alerts = data.alerts || [];
+        document.getElementById('alertBody').innerHTML = alerts.length === 0
+            ? '<tr><td colspan="6" class="empty-tip">暂无预警</td></tr>'
+            : alerts.map(function (a) {
+                return '<tr>' +
+                    '<td>' + fg.esc(a.receiver) + '</td>' +
+                    '<td>' + fg.esc(a.sendStatus) + '</td>' +
+                    '<td>' + fg.badge(fg.ALERT_STATUS, a.confirmStatus) + '</td>' +
+                    '<td>' + fg.esc(a.confirmBy) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(a.confirmTime) + '</td>' +
+                    '<td>' + fg.esc(a.escalateTo) + '</td>' +
+                    '</tr>';
+            }).join('');
+
+        const timeline = data.timeline || [];
+        document.getElementById('timelineList').innerHTML = timeline.length === 0
+            ? '<li class="text-muted">暂无记录</li>'
+            : timeline.map(fg.timelineHtml).join('');
+    }
+
+    async function action(url, body, message) {
+        try {
+            await fg.api.post(url, body);
+            fg.toast(message);
+            loadDetail();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    }
+
+    document.getElementById('claimBtn').addEventListener('click', function () {
+        action('/api/event/' + eventId + '/claim', {}, '已认领');
+    });
+
+    document.getElementById('handleBtn').addEventListener('click', function () {
+        action('/api/event/' + eventId + '/handle',
+            {detail: document.getElementById('remark').value.trim()}, '处置已登记');
+    });
+
+    document.getElementById('archiveBtn').addEventListener('click', async function () {
+        if (!await fg.confirmDialog('归档后该事件将结束处置流程，是否继续？', '归档事件')) return;
+        action('/api/event/' + eventId + '/archive', {}, '事件已归档');
+    });
+
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+        action('/api/alert/confirm',
+            {eventId: eventId, action: 'confirm', remark: document.getElementById('remark').value.trim()},
+            '预警已确认');
+    });
+
+    document.getElementById('rejectBtn').addEventListener('click', function () {
+        action('/api/alert/confirm',
+            {eventId: eventId, action: 'reject', remark: document.getElementById('remark').value.trim()},
+            '预警已驳回');
+    });
+
+    fg.guard(loadDetail());
+</script>
+</div>
+</body>
+</html>

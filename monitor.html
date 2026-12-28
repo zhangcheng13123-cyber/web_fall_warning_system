@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script src="demo-data.js"></script>
+    <script src="demo-shim.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>实时监测 - 跌倒事件监测预警与协同处置平台</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="css/main.css?v=20261228c8">
+</head>
+<body>
+
+<div class="app-shell">
+
+<div>
+<header class="topnav">
+    <a class="brand-pill" href="home.html">
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.5 4.5 5.8v5.4c0 4.6 3.1 8.7 7.5 10.3 4.4-1.6 7.5-5.7 7.5-10.3V5.8L12 2.5Z"/>
+                <circle cx="12" cy="11.5" r="2.4"/>
+                <path d="M12 9.1V6.2M12 13.9v2.9M9.6 11.5H6.7M14.4 11.5h2.9"/>
+            </svg>
+        </span>
+        <span>跌倒预警平台<small>监测预警与协同处置</small></span>
+    </a>
+
+    <nav class="nav-pills">
+        <a href="home.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>总览</span></a>
+        <a href="monitor.html" class=" active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+            <span>实时监测</span></a>
+        <a href="event.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>跌倒事件</span></a>
+        <a href="alert.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8Z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+            <span>预警通知</span></a>
+        <a href="elder.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><path d="M17 11h4M19 9v4"/></svg>
+            <span>老人档案</span></a>
+        <a href="device.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8h.01M11 8h.01M15 8h.01M7 12h10"/></svg>
+            <span>设备管理</span></a>
+        <a href="replay.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4l2.8 1.8"/></svg>
+            <span>仿真回放</span></a>
+        <a href="stat.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>
+            <span>统计报表</span></a>
+        <a href="user.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 10 0v1"/><path d="M17 8h4M19 6v4"/></svg>
+            <span>用户管理</span></a>
+        <a href="log.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg>
+            <span>操作日志</span></a>
+    </nav>
+
+    <div class="nav-right">
+        <span class="topbar-clock" id="topbarClock"></span>
+        <div class="user-pill">
+            <span class="user-avatar" id="userAvatar">用</span>
+            <div class="user-meta">
+                <span class="name">系统管理员</span>
+                <span class="role">ADMIN</span>
+            </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="fg.logout()" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+    </div>
+</header>
+</div>
+
+<main class="content">
+    <header class="topbar">
+    <div class="page-title-wrap">
+        <h1>实时监测</h1>
+        <div class="crumb">跌倒事件监测预警与协同处置平台 / <span>实时监测</span></div>
+    </div>
+    <div class="live-pill"><span class="pulse"></span>系统运行中 · 实时监测已启用</div>
+</header>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">近 7 日跌倒事件趋势</span>
+                    <span class="text-muted small">每 15 秒自动刷新</span>
+                </div>
+                <div class="panel-body">
+                    <div class="chart" id="trendChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">最新跌倒事件</span>
+                    <a class="btn btn-sm btn-outline-primary" href="event.html">查看全部</a>
+                </div>
+                <div class="panel-body p-0">
+                    <div class="table-wrap">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th>事件编号</th>
+                                <th>老人</th>
+                                <th>发生时间</th>
+                                <th>状态</th>
+                            </tr>
+                            </thead>
+                            <tbody id="eventBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">设备在线状态</span>
+            <div class="panel-tools">
+                <span class="fg-badge tone-success" id="onlineCount">在线 0</span>
+                <span class="fg-badge tone-neutral" id="offlineCount">离线 0</span>
+                <button type="button" class="btn btn-sm btn-outline-success" id="heartbeatAllBtn">批量心跳</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="refreshBtn">立即刷新</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="device-grid" id="deviceGrid"></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">模拟设备上报</span>
+            <span class="text-muted small">提交后自动写入事件并触发预警</span>
+        </div>
+        <div class="panel-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="reportDevice">上报设备</label>
+                    <select class="form-select" id="reportDevice"></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="reportConfidence">置信度</label>
+                    <input type="number" class="form-control" id="reportConfidence" value="0.86" min="0" max="1" step="0.01">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="reportSeverity">严重等级</label>
+                    <select class="form-select" id="reportSeverity">
+                        <option value="HIGH">高</option>
+                        <option value="MEDIUM">中</option>
+                        <option value="LOW">低</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="reportJson">上报报文</label>
+                    <textarea class="form-control code-preview" id="reportJson" rows="2" readonly></textarea>
+                </div>
+                <div class="col-md-2 align-self-end">
+                    <button type="button" class="btn btn-primary w-100" id="reportBtn">发送上报</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="vendor/echarts.min.js"></script>
+<script src="js/common.js?v=20261228c8"></script>
+<script>
+    let trendChart;
+    let trendNames = [];
+    let trendValues = [];
+    const BAR_PAIRS = [
+        ['#7dd3fc', '#0284c7'],
+        ['#93c5fd', '#1d4ed8'],
+        ['#a5b4fc', '#4f46e5'],
+        ['#67e8f9', '#0e7490'],
+        ['#bfdbfe', '#2563eb'],
+        ['#7c8ff5', '#3730a3'],
+        ['#38bdf8', '#1e40af']
+    ];
+
+    function barColor(index) {
+        const pair = BAR_PAIRS[index % BAR_PAIRS.length];
+        return 'linear-gradient(180deg, ' + pair[0] + ', ' + pair[1] + ')';
+    }
+
+    function pad(n) {
+        return fg.pad(n);
+    }
+
+    function dateText(d) {
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+
+    function nowText() {
+        const d = new Date();
+        return dateText(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }
+
+    function last7Days() {
+        const now = new Date();
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+            days.push(dateText(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+        }
+        return days;
+    }
+
+    function buildReportJson() {
+        const body = {
+            deviceNo: document.getElementById('reportDevice').value,
+            eventTime: nowText(),
+            confidence: Number(document.getElementById('reportConfidence').value),
+            severity: document.getElementById('reportSeverity').value
+        };
+        document.getElementById('reportJson').value = JSON.stringify(body);
+        return body;
+    }
+
+    function initChart() {
+        trendChart = echarts.init(document.getElementById('trendChart'));
+        window.addEventListener('resize', function () {
+            trendChart.resize();
+        });
+        fg.attachBarZoom(trendChart, {
+            axis: 'x',
+            maxBar: 34,
+            getData: function () {
+                return {names: trendNames, values: trendValues};
+            },
+            getColor: barColor
+        });
+    }
+
+    async function loadTrend() {
+        const days = last7Days();
+        const rows = (await fg.api.get('/api/stat/daily' + fg.qs({
+            startDate: days[0],
+            endDate: days[days.length - 1]
+        }))).map(fg.camelKeys);
+        const byDate = {};
+        rows.forEach(function (r) {
+            byDate[r.statDate] = r.totalCount;
+        });
+
+        trendNames = days.map(function (d) { return d.slice(5); });
+        trendValues = days.map(function (day) {
+            return byDate[day] === undefined ? 0 : byDate[day];
+        });
+
+        trendChart.setOption(Object.assign({}, fg.chartBase(), {
+            tooltip: Object.assign({}, fg.chartBase().tooltip, {
+                trigger: 'axis',
+                axisPointer: {type: 'shadow', shadowStyle: {color: 'rgba(56, 189, 248, 0.14)'}}
+            }),
+            grid: {left: 46, right: 22, top: 30, bottom: 36},
+            xAxis: {type: 'category', data: trendNames, axisLine: {lineStyle: {color: '#c6ddf8'}}, axisTick: {show: false}, axisLabel: {color: '#55759a', fontSize: 16}},
+            yAxis: {type: 'value', minInterval: 1, splitLine: {lineStyle: {color: '#e3eefb'}}, axisLabel: {color: '#55759a', fontSize: 16}},
+            series: [{
+                name: '跌倒事件数',
+                type: 'bar',
+                barMaxWidth: 34,
+                emphasis: {focus: 'series', itemStyle: {shadowBlur: 22, shadowOffsetY: 5, shadowColor: 'rgba(29, 78, 216, 0.42)'}},
+                data: trendValues.map(function (value, i) {
+                    const pair = BAR_PAIRS[i % BAR_PAIRS.length];
+                    return {
+                        value: value,
+                        itemStyle: {
+                            borderRadius: [8, 8, 0, 0],
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {offset: 0, color: pair[0]},
+                                {offset: 1, color: pair[1]}
+                            ])
+                        }
+                    };
+                })
+            }]
+        }), true);
+    }
+
+    async function loadMonitor() {
+        const data = await fg.api.get('/api/dashboard');
+        const overview = fg.camelKeys(data.overview || {});
+        const devices = data.devices || [];
+
+        const kpis = [
+            ['在线设备数', data.onlineCount, 'online', 'success'],
+            ['今日跌倒事件数', overview.todayEventCount, 'today', 'warning'],
+            ['待确认预警数', overview.pendingAlertCount, 'pending', 'warning'],
+            ['已处置数量', overview.handledEventCount, 'check', 'success']
+        ];
+        document.getElementById('kpiGrid').innerHTML = kpis.map(function (item) {
+            return fg.kpiCard(item[0], item[1], item[2], item[3]);
+        }).join('');
+
+        document.getElementById('onlineCount').textContent = '在线 ' + data.onlineCount;
+        document.getElementById('offlineCount').textContent = '离线 ' + data.offlineCount;
+
+        document.getElementById('deviceGrid').innerHTML = devices.length === 0
+            ? '<div class="empty-tip">暂无设备</div>'
+            : devices.map(function (d) {
+                const online = d.onlineStatus === 1;
+                return '<div class="device-card">' +
+                    '<div class="d-flex justify-content-between align-items-center">' +
+                    '<span class="no"><span class="status-dot ' + (online ? 'online' : 'offline') + '"></span>' + fg.esc(d.deviceNo) + '</span>' +
+                    fg.toneBadge(online ? '在线' : '离线', online ? 'success' : 'neutral') +
+                    '</div>' +
+                    '<div class="meta">' + fg.esc(d.installLocation) + ' · ' + fg.esc(d.elderName || '未绑定老人') + '</div>' +
+                    '<div class="meta">型号：' + fg.esc(d.model) + '</div>' +
+                    '<div class="heartbeat">最后心跳：' + fg.fmtTime(d.lastHeartbeat) + '</div>' +
+                    '</div>';
+            }).join('');
+
+        const select = document.getElementById('reportDevice');
+        const current = select.value;
+        select.innerHTML = devices.map(function (d) {
+            return '<option value="' + fg.esc(d.deviceNo) + '">' + fg.esc(d.deviceNo) + '（' + fg.esc(d.installLocation) + '）</option>';
+        }).join('');
+        if (current) {
+            select.value = current;
+        }
+        buildReportJson();
+
+        const events = data.recentEvents || [];
+        document.getElementById('eventBody').innerHTML = events.length === 0
+            ? '<tr><td colspan="4" class="empty-tip">暂无事件</td></tr>'
+            : events.map(function (e) {
+                return '<tr>' +
+                    '<td class="mono"><a href="/event/' + e.id + '">' + fg.esc(e.eventNo) + '</a></td>' +
+                    '<td>' + fg.esc(e.elderName) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(e.eventTime).slice(5, 16) + '</td>' +
+                    '<td>' + fg.badge(fg.EVENT_STATUS, e.status) + '</td>' +
+                    '</tr>';
+            }).join('');
+    }
+
+    document.getElementById('reportDevice').addEventListener('change', buildReportJson);
+    document.getElementById('reportConfidence').addEventListener('input', buildReportJson);
+    document.getElementById('reportSeverity').addEventListener('change', buildReportJson);
+
+    document.getElementById('reportBtn').addEventListener('click', async function () {
+        const body = buildReportJson();
+        try {
+            const event = await fg.api.post('/api/event/report', body);
+            fg.toast('上报成功，事件编号 ' + event.eventNo);
+            loadAll();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', function () {
+        fg.guard(loadAll());
+    });
+
+    document.getElementById('heartbeatAllBtn').addEventListener('click', async function () {
+        const ok = await fg.confirmDialog('为全部在册设备上报一次心跳并更新在线状态？', '批量心跳');
+        if (!ok) return;
+        try {
+            const devices = await fg.api.get('/api/device');
+            for (const device of devices) {
+                await fg.api.post('/api/device/heartbeat', {deviceNo: device.deviceNo});
+            }
+            fg.toast('已为 ' + devices.length + ' 台设备上报心跳');
+            loadAll();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    });
+
+    async function loadAll() {
+        await loadMonitor();
+        await loadTrend();
+    }
+
+    initChart();
+    fg.guard(loadAll());
+    window.setInterval(function () {
+        loadAll().catch(function () {
+        });
+    }, 15000);
+</script>
+</div>
+</body>
+</html>
