@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跌倒预警系统 · 在线界面演示｜基于毫米波雷达的独居老人跌倒预警系统</title>
+<meta name="description" content="基于毫米波雷达的独居老人跌倒预警系统课程设计在线演示：12 幅真实运行界面快照、7 大基础模块、3 项拓展能力与分层技术架构。">
+<meta name="theme-color" content="#e8f2ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231e3a8a'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23fff'/%3E%3Cpath d='M16 16l6-6' stroke='%2393c5fd' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M21 10a8 8 0 0 0-11 0M24 7a12 12 0 0 0-17 0' fill='none' stroke='%2393c5fd' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<!-- 图标精灵 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 0-8.4 0"/><path d="M19 5a10 10 0 0 0-14 0"/><path d="M12 12l5.2-5.2"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 20v-7M12 20V5M17 20v-10"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h8M16 7h4M4 17h3M11 17h9"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></symbol>
+  <symbol id="i-top" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <!-- 顶部胶囊导航 -->
+  <header class="topnav">
+    <a class="brand" href="#top" aria-label="返回页面顶部">
+      <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-radar"/></svg></span>
+      <span class="brand-text">
+        <strong>FallGuard</strong>
+        <small>跌倒预警系统 · 在线演示</small>
+      </span>
+    </a>
+
+    <nav class="nav-pills" aria-label="页面导航">
+      <a href="#overview" class="active">概览</a>
+      <a href="#screens">界面演示</a>
+      <a href="#modules">功能模块</a>
+      <a href="#stack">技术架构</a>
+    </nav>
+
+    <div class="nav-right">
+      <a class="gh-btn" href="https://github.com/zhangcheng13123-cyber/web_fall_warning_system" target="_blank" rel="noopener">
+        <svg class="ic fill" aria-hidden="true"><use href="#i-github"/></svg>
+        <span>源码仓库</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="content" id="top">
+
+    <!-- ============ 概览 ============ -->
+    <section class="hero" id="overview">
+      <div class="hero-main">
+        <span class="eyebrow">
+          <svg class="ic" aria-hidden="true" style="width:16px;height:16px"><use href="#i-radar"/></svg>
+          Web 应用开发课程设计 · 在线演示
+        </span>
+        <h1>基于毫米波雷达的<br><span class="grad">独居老人跌倒预警系统</span></h1>
+        <p class="hero-lead">
+          面向独居老人跌倒监测、预警与协同处置场景的 B/S 架构 Web 系统。后端以 Spring Boot 为核心，结合 MyBatis、Druid、MySQL 8.0 与 Redis，借助 Quartz 完成设备离线巡检、预警超时升级与每日统计调度，在不采集视频、兼顾隐私保护的前提下，完成事件感知、分级预警与全过程留痕。
+        </p>
+        <div class="chips" aria-label="核心技术栈">
+          <span class="chip">Spring Boot 3.5.4</span>
+          <span class="chip">MyBatis</span>
+          <span class="chip">Druid</span>
+          <span class="chip">MySQL 8.0</span>
+          <span class="chip">Redis 3.0.504</span>
+          <span class="chip">Quartz</span>
+          <span class="chip">Thymeleaf</span>
+          <span class="chip">ECharts</span>
+          <span class="chip">Spring AOP</span>
+          <span class="chip">Actuator</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#screens">
+            浏览运行界面
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/zhangcheng13123-cyber/web_fall_warning_system" target="_blank" rel="noopener">
+            <svg class="ic fill" aria-hidden="true"><use href="#i-github"/></svg>
+            查看源码仓库
+          </a>
+        </div>
+      </div>
+
+      <aside class="panel-dark" aria-label="演示说明">
+        <span class="deco d1"></span><span class="deco d2"></span><span class="deco d3"></span>
+        <div class="dk-inner">
+          <span class="dk-eyebrow">ABOUT THIS DEMO</span>
+          <h2>关于本次演示</h2>
+          <p>
+            本页按业务链路收录系统在本机运行时采集的 12 幅整页界面快照，可逐页切换、框内滚动与全屏放大。登录鉴权、预警确认、超时升级、仿真回放等操作依赖 Spring Boot 后端与 MySQL、Redis，源码与本地启动方式见 GitHub 仓库。
+          </p>
+          <div class="dk-stats">
+            <div class="dk-stat"><b>11</b><span>个功能页面</span></div>
+            <div class="dk-stat"><b>12</b><span>幅整页快照</span></div>
+            <div class="dk-stat"><b>9</b><span>张业务数据表</span></div>
+            <div class="dk-stat"><b>15</b><span>条演示事件</span></div>
+          </div>
+          <div class="dk-accounts">
+            <span class="dk-label">本地演示账号（统一密码 123456）</span>
+            <div class="acct-row">
+              <code>admin</code><span>管理员</span>
+              <code>nurse01</code><span>护理员</span>
+              <code>family01</code><span>家属</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============ 界面演示 ============ -->
+    <section class="section" id="screens">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">运行界面</span>
+          <h2>按业务链路浏览 12 幅整页快照</h2>
+          <p>点击左侧条目或使用键盘 ← → 切换页面；在画面内滚动可查看整页内容，点击「全屏查看」可放大浏览。</p>
+        </div>
+      </div>
+
+      <div class="screens-layout">
+        <aside class="panel side-panel" aria-label="页面目录">
+          <div class="side-groups" id="sideGroups"><!-- JS 渲染 --></div>
+        </aside>
+
+        <div class="panel viewer" id="viewer" aria-live="polite">
+          <div class="viewer-head">
+            <div>
+              <div class="viewer-title-row">
+                <h3 class="viewer-title" id="vTitle">系统登录</h3>
+                <span class="route" id="vRoute">/login</span>
+              </div>
+              <div class="viewer-tags" id="vTags"></div>
+            </div>
+            <div class="viewer-nav">
+              <button type="button" class="pager" id="btnPrev" aria-label="上一页">
+                <svg class="ic" aria-hidden="true"><use href="#i-arrow-l"/></svg>
+              </button>
+              <span class="counter" id="vCounter">01 / 12</span>
+              <button type="button" class="pager" id="btnNext" aria-label="下一页">
+                <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="browser">
+            <div class="browser-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="addr">
+                <svg class="ic" aria-hidden="true" style="width:15px;height:15px"><use href="#i-lock"/></svg>
+                <span id="vUrl">127.0.0.1:8081/login</span>
+              </span>
+              <span class="snap-badge">整页快照</span>
+            </div>
+            <div class="viewport" id="viewport" tabindex="0" aria-label="页面截图，可滚动查看">
+              <img id="vImg" src="assets/screens/01-login.webp" alt="" width="1680" height="1046" decoding="async">
+            </div>
+          </div>
+
+          <p class="viewer-desc" id="vDesc"></p>
+
+          <div class="viewer-foot">
+            <button type="button" class="ghost-btn" id="btnZoom">
+              <svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>
+              全屏查看
+            </button>
+            <button type="button" class="ghost-btn" id="btnOpenImg">
+              <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+              单独打开图片
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 功能模块 ============ -->
+    <section class="section" id="modules">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">功能构成</span>
+          <h2>7 大基础模块与 3 项拓展能力</h2>
+          <p>覆盖设备接入、老人档案、实时监测、事件受理、预警处置、统计分析与系统管理的完整业务闭环。</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <article class="mod-card reveal">
+          <span class="mod-icon c-royal"><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg></span>
+          <h3>设备管理</h3>
+          <p>维护设备编号、型号、安装位置、绑定老人与在线状态，支持新增、修改、删除与 CSV 导出。</p>
+        </article>
+        <article class="mod-card reveal">
+          <span class="mod-icon c-cyan"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
+          <h3>老人档案</h3>
+          <p>登记在册老人基本信息、房间床位、家属联系方式与病史备注，支持关键字查询与档案维护。</p>
+        </article>
+        <article class="mod-card reveal">
+          <span class="mod-icon c-azure"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg></span>
+          <h3>实时监测</h3>
+          <p>汇总在线设备、今日事件与待确认预警，呈现近 7 日事件趋势、最新事件与设备在线状态。</p>
+        </article>
+        <article class="mod-card reveal">
+          <span class="mod-icon c-indigo"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span>
+          <h3>跌倒事件</h3>
+          <p>按编号、老人、状态与时间范围检索事件，展示置信度、来源、严重等级与处置状态。</p>
+        </article>
+        <article class="mod-card reveal">
+          <span class="mod-icon c-peri"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span>
+          <h3>预警通知</h3>
+          <p>待确认预警按剩余时间排列，支持确认、驳回与升级，超时未处置由定时任务自动升级。</p>
+        </article>
+        <article class="mod-card reveal">
+          <span class="mod-icon c-sky"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>
+          <h3>统计报表</h3>
+          <p>按日、时段、安装位置与严重等级多维统计，给出按日明细表并支持 CSV 导出。</p>
+        </article>
+        <article class="mod-card reveal">
+          <span class="mod-icon c-steel"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span>
+          <h3>系统管理</h3>
+          <p>用户账号与角色维护（管理员专属），操作日志由切面自动记录并支持按账号检索导出。</p>
+        </article>
+        <a class="mod-card mod-cta reveal" href="https://github.com/zhangcheng13123-cyber/web_fall_warning_system" target="_blank" rel="noopener">
+          <span class="mod-icon c-dark"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span>
+          <h3>完整实现</h3>
+          <p>65 个 Java 源文件、10 个 MyBatis 映射 XML 与 13 个 Thymeleaf 模板构成全部后端与页面实现。</p>
+          <span class="cta-link">查看源码仓库 <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></span>
+        </a>
+      </div>
+
+      <div class="ext-grid">
+        <article class="ext-card c1 reveal">
+          <span class="deco"></span>
+          <span class="k">EXTENSION 01</span>
+          <h3>数据集驱动仿真回放</h3>
+          <p>只读解析 mm-ADL 数据集 split.json，将分组、协议、受试者与录音条数写入数据集清单；回放按倍速推进游标，Redis setIfAbsent 保证同一录音仅入库一次，fall 协议生成 HIGH 跌倒事件，lie / sit / walk 协议生成 LOW 非跌倒对照事件。</p>
+          <div class="flow"><span>split.json</span><i>→</i><span>元数据导入</span><i>→</i><span>倍速回放入库</span></div>
+        </article>
+        <article class="ext-card c2 reveal">
+          <span class="deco"></span>
+          <span class="k">EXTENSION 02</span>
+          <h3>人机协同分级预警</h3>
+          <p>AlertStateMachine 约束 PENDING、CONFIRMED、REJECTED 与 ESCALATED 四种状态的有向流转；人工确认与超时升级并行，超过 1800 秒未处置的预警由 Quartz 定时扫描自动升级并通知家属。</p>
+          <div class="flow"><span>PENDING</span><i>→</i><span>CONFIRMED</span><span>REJECTED</span><span>ESCALATED</span></div>
+        </article>
+        <article class="ext-card c3 reveal">
+          <span class="deco"></span>
+          <span class="k">EXTENSION 03</span>
+          <h3>处置审计闭环</h3>
+          <p>AOP 环绕通知统一记录操作模块、动作、耗时与脱敏后的请求参数并落库；事件处置时间线逐条记录生成、通知、认领与归档节点，与预警记录共同还原事件从生成到归档的完整轨迹。</p>
+          <div class="flow"><span>AOP 切面</span><i>→</i><span>操作日志</span><i>→</i><span>处置时间线</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 技术架构 ============ -->
+    <section class="section" id="stack">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">技术架构</span>
+          <h2>分层清晰的 Spring Boot 工程实现</h2>
+          <p>从浏览器到数据层自顶向下分层，模板渲染、鉴权拦截、业务状态机、持久化与缓存各司其职。</p>
+        </div>
+      </div>
+
+      <div class="stack-layout">
+        <div class="panel arch-panel reveal">
+          <h3>分层架构</h3>
+          <p class="sub">各层通过接口与数据契约衔接，横切能力由拦截器、过滤器与 AOP 切面统一承担。</p>
+          <div class="arch-row">
+            <span class="arch-layer l-view">表现层</span>
+            <div class="arch-items"><span>Thymeleaf 模板</span><span>Bootstrap</span><span>ECharts</span><span>main.css / common.js</span></div>
+          </div>
+          <div class="arch-row">
+            <span class="arch-layer l-ctrl">控制层</span>
+            <div class="arch-items"><span>Spring MVC</span><span>HandlerInterceptor 鉴权</span><span>统一 Result 响应</span></div>
+          </div>
+          <div class="arch-row">
+            <span class="arch-layer l-svc">业务层</span>
+            <div class="arch-items"><span>Service</span><span>AlertStateMachine</span><span>ReplayScheduler</span><span>Quartz 定时任务</span><span>AOP 日志切面</span></div>
+          </div>
+          <div class="arch-row">
+            <span class="arch-layer l-dao">持久层</span>
+            <div class="arch-items"><span>MyBatis Mapper 接口</span><span>XML 映射</span><span>Druid 连接池</span></div>
+          </div>
+          <div class="arch-row">
+            <span class="arch-layer l-db">数据层</span>
+            <div class="arch-items"><span>MySQL 8.0：9 表 / 1 视图 / 1 触发器</span><span>Redis 3.0.504 缓存</span></div>
+          </div>
+          <div class="arch-flow">
+            <span class="arch-flow-title">一次请求的处理链路</span>
+            <div class="flow-line">
+              <span>浏览器</span><i>→</i><span>HandlerInterceptor 鉴权</span><i>→</i><span>Controller</span><i>→</i><span>Service</span><i>→</i><span>Mapper</span><i>→</i><span>MySQL / Redis</span><i>→</i><span>Thymeleaf 渲染</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel stack-panel reveal">
+          <h3>工程规模</h3>
+          <p class="sub">以下为工程源码与数据库脚本的实测规模。</p>
+          <div class="scale-grid">
+            <div class="scale"><b>65</b><span>个 Java 源文件 · 4,048 行</span></div>
+            <div class="scale"><b>10</b><span>个 Mapper XML · 605 行</span></div>
+            <div class="scale"><b>13</b><span>个 Thymeleaf 模板 · 3,069 行</span></div>
+            <div class="scale"><b>2,447</b><span>行自研 CSS 与 JS</span></div>
+          </div>
+
+          <div class="tech-block-title">核心技术栈</div>
+          <div class="tech-chips">
+            <span>Spring Boot 3.5.4</span><span>MyBatis</span><span>Druid</span><span>MySQL 8.0</span><span>Redis 3.0.504</span><span>Quartz</span><span>Thymeleaf</span><span>ECharts</span><span>Bootstrap</span><span>Maven</span>
+          </div>
+
+          <div class="tech-block-title">九项技术落点</div>
+          <div class="tech-chips">
+            <span>Spring AOP</span><span>Spring Boot Actuator</span><span>Apache Commons Lang3</span><span>Apache Commons Codec</span><span>fastjson</span><span>Druid 连接池</span><span>starter-mail</span><span>starter-data-redis</span><span>Quartz</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>基于毫米波雷达的独居老人跌倒预警系统</strong><br>
+        Web 应用开发课程设计 · 在线界面演示（静态快照）
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/zhangcheng13123-cyber/web_fall_warning_system" target="_blank" rel="noopener">源码仓库 ↗</a>
+        <a href="#top">返回顶部 ↑</a>
+      </div>
+      <p class="foot-note">页面数据为演示环境生成的虚构数据，不含真实个人信息；本页为静态快照展示，不提供在线登录与数据写入。</p>
+    </footer>
+  </main>
+</div>
+
+<!-- 全屏查看 -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="全屏查看页面截图" hidden>
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭全屏查看"><span aria-hidden="true">✕</span></button>
+  <img id="lightboxImg" src="" alt="">
+  <span class="lightbox-tip">按 Esc 或点击空白处关闭 · 滚动查看整页</span>
+</div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
