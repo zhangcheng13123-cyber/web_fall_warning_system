@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hzu.fallguard.mapper.DeviceMapper">
+
+    <sql id="Base_Column_List">
+        d.id, d.device_no, d.model, d.install_location, d.elder_id, d.online_status,
+        d.last_heartbeat, d.create_time
+    </sql>
+
+    <select id="findAll" resultType="com.hzu.fallguard.entity.Device">
+        SELECT <include refid="Base_Column_List"/>, e.name AS elder_name
+        FROM device d
+        LEFT JOIN elder e ON e.id = d.elder_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (d.device_no LIKE CONCAT('%', #{keyword}, '%')
+                OR d.install_location LIKE CONCAT('%', #{keyword}, '%')
+                OR e.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="onlineStatus != null">
+                AND d.online_status = #{onlineStatus}
+            </if>
+        </where>
+        ORDER BY d.id
+    </select>
+
+    <select id="findById" resultType="com.hzu.fallguard.entity.Device">
+        SELECT <include refid="Base_Column_List"/>, e.name AS elder_name
+        FROM device d
+        LEFT JOIN elder e ON e.id = d.elder_id
+        WHERE d.id = #{id}
+    </select>
+
+    <select id="findByDeviceNo" resultType="com.hzu.fallguard.entity.Device">
+        SELECT <include refid="Base_Column_List"/>
+        FROM device d
+        WHERE d.device_no = #{deviceNo}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO device (device_no, model, install_location, elder_id, online_status, last_heartbeat)
+        VALUES (#{deviceNo}, #{model}, #{installLocation}, #{elderId},
+                <choose>
+                    <when test="onlineStatus != null">#{onlineStatus}</when>
+                    <otherwise>0</otherwise>
+                </choose>, #{lastHeartbeat})
+    </insert>
+
+    <update id="update">
+        UPDATE device
+        SET device_no       = #{deviceNo},
+            model           = #{model},
+            install_location = #{installLocation},
+            elder_id        = #{elderId},
+            online_status   = #{onlineStatus}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM device WHERE id = #{id}
+    </delete>
+
+    <update id="updateHeartbeat">
+        UPDATE device
+        SET last_heartbeat = #{lastHeartbeat}, online_status = 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="markOfflineBefore">
+        UPDATE device
+        SET online_status = 0
+        WHERE online_status = 1
+          AND (last_heartbeat IS NULL OR last_heartbeat &lt; #{cutoff})
+    </update>
+
+    <select id="countByOnlineStatus" resultType="int">
+        SELECT COUNT(*) FROM device WHERE online_status = #{onlineStatus}
+    </select>
+
+    <select id="findAllOnline" resultType="com.hzu.fallguard.entity.Device">
+        SELECT <include refid="Base_Column_List"/>
+        FROM device d
+        WHERE d.online_status = 1
+    </select>
+
+</mapper>

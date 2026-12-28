@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hzu.fallguard.mapper.AlertRecordMapper">
+
+    <sql id="Base_Column_List">
+        ar.id, ar.event_id, ar.alert_type, ar.receiver, ar.send_status, ar.send_time,
+        ar.confirm_status, ar.confirm_by, ar.confirm_time, ar.escalate_time,
+        ar.escalate_to, ar.create_time
+    </sql>
+
+    <sql id="Join_Column_List">
+        fe.event_no, fe.event_time, fe.status AS event_status, e.name AS elder_name
+    </sql>
+
+    <select id="findById" resultType="com.hzu.fallguard.entity.AlertRecord">
+        SELECT <include refid="Base_Column_List"/>, <include refid="Join_Column_List"/>
+        FROM alert_record ar
+        LEFT JOIN fall_event fe ON fe.id = ar.event_id
+        LEFT JOIN elder e ON e.id = fe.elder_id
+        WHERE ar.id = #{id}
+    </select>
+
+    <select id="findByEventId" resultType="com.hzu.fallguard.entity.AlertRecord">
+        SELECT <include refid="Base_Column_List"/>, <include refid="Join_Column_List"/>
+        FROM alert_record ar
+        LEFT JOIN fall_event fe ON fe.id = ar.event_id
+        LEFT JOIN elder e ON e.id = fe.elder_id
+        WHERE ar.event_id = #{eventId}
+        ORDER BY ar.id
+    </select>
+
+    <select id="findList" resultType="com.hzu.fallguard.entity.AlertRecord">
+        SELECT <include refid="Base_Column_List"/>, <include refid="Join_Column_List"/>
+        FROM alert_record ar
+        LEFT JOIN fall_event fe ON fe.id = ar.event_id
+        LEFT JOIN elder e ON e.id = fe.elder_id
+        <where>
+            <if test="confirmStatus != null and confirmStatus != ''">
+                AND ar.confirm_status = #{confirmStatus}
+            </if>
+        </where>
+        ORDER BY ar.create_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO alert_record (event_id, alert_type, receiver, send_status, send_time, confirm_status)
+        VALUES (#{eventId}, #{alertType}, #{receiver}, #{sendStatus}, #{sendTime}, #{confirmStatus})
+    </insert>
+
+    <update id="updateConfirm">
+        UPDATE alert_record
+        SET confirm_status = #{confirmStatus},
+            confirm_by     = #{confirmBy},
+            confirm_time   = #{confirmTime}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateEscalate">
+        UPDATE alert_record
+        SET confirm_status = #{confirmStatus},
+            escalate_time  = #{escalateTime},
+            escalate_to    = #{escalateTo}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findTimeoutPending" resultType="com.hzu.fallguard.entity.AlertRecord">
+        SELECT <include refid="Base_Column_List"/>, <include refid="Join_Column_List"/>
+        FROM alert_record ar
+        LEFT JOIN fall_event fe ON fe.id = ar.event_id
+        LEFT JOIN elder e ON e.id = fe.elder_id
+        WHERE ar.confirm_status = 'PENDING'
+          AND ar.create_time &lt;= #{cutoff}
+        ORDER BY ar.create_time
+    </select>
+
+    <select id="countByConfirmStatus" resultType="int">
+        SELECT COUNT(*) FROM alert_record
+        <where>
+            <if test="confirmStatus != null and confirmStatus != ''">
+                AND confirm_status = #{confirmStatus}
+            </if>
+        </where>
+    </select>
+
+</mapper>

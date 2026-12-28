@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hzu.fallguard.mapper.EventTimelineMapper">
+
+    <select id="findByEventId" resultType="com.hzu.fallguard.entity.EventTimeline">
+        SELECT id, event_id, action, operator, operator_role, detail, create_time
+        FROM event_timeline
+        WHERE event_id = #{eventId}
+        ORDER BY create_time, id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO event_timeline (event_id, action, operator, operator_role, detail)
+        VALUES (#{eventId}, #{action}, #{operator}, #{operatorRole}, #{detail})
+    </insert>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM event_timeline
+    </select>
+
+</mapper>

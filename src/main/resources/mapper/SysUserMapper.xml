@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hzu.fallguard.mapper.SysUserMapper">
+
+    <sql id="Base_Column_List">
+        id, username, password_hash, real_name, role_code, phone, email, status, create_time
+    </sql>
+
+    <select id="findByUsername" resultType="com.hzu.fallguard.entity.SysUser">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_user
+        WHERE username = #{username}
+    </select>
+
+    <select id="findById" resultType="com.hzu.fallguard.entity.SysUser">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_user
+        WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultType="com.hzu.fallguard.entity.SysUser">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                OR real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password_hash, real_name, role_code, phone, email, status)
+        VALUES (#{username}, #{passwordHash}, #{realName}, #{roleCode}, #{phone}, #{email},
+                <choose>
+                    <when test="status != null">#{status}</when>
+                    <otherwise>1</otherwise>
+                </choose>)
+    </insert>
+
+    <update id="update">
+        UPDATE sys_user
+        <set>
+            <if test="passwordHash != null and passwordHash != ''">password_hash = #{passwordHash},</if>
+            real_name = #{realName},
+            role_code = #{roleCode},
+            phone     = #{phone},
+            email     = #{email},
+            status    = #{status}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE sys_user SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM sys_user WHERE username = #{username}
+    </select>
+
+</mapper>

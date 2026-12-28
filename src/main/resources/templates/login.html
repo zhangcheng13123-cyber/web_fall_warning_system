@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 - 跌倒事件监测预警与协同处置平台</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/main.css?v=20261228c8}">
+</head>
+<body>
+
+<div class="app-shell login-body">
+<div class="login-shell">
+    <section class="login-hero">
+        <div class="hero-brand">
+            <div class="hero-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5 4.5 5.8v5.4c0 4.6 3.1 8.7 7.5 10.3 4.4-1.6 7.5-5.7 7.5-10.3V5.8L12 2.5Z"/>
+                    <circle cx="12" cy="11.5" r="2.4"/>
+                    <path d="M12 9.1V6.2M12 13.9v2.9M9.6 11.5H6.7M14.4 11.5h2.9"/>
+                </svg>
+            </div>
+            <span>跌倒事件监测预警与协同处置平台</span>
+        </div>
+
+        <div>
+            <h2>守护独居老人<br>每一次跌倒都能及时响应</h2>
+            <p class="lead">以毫米波雷达上报事件为起点，贯通实时看板、分级预警、人工确认与处置审计，形成可回溯的协同闭环。</p>
+            <ul class="login-features">
+                <li>
+                    <span class="feat-icon">01</span>
+                    <div><strong>实时监测与仿真回放</strong><span>设备心跳、事件趋势与数据集元数据回放</span></div>
+                </li>
+                <li>
+                    <span class="feat-icon">02</span>
+                    <div><strong>人机协同分级预警</strong><span>待确认倒计时、超时自动升级至家属</span></div>
+                </li>
+                <li>
+                    <span class="feat-icon">03</span>
+                    <div><strong>全过程处置审计</strong><span>事件时间线与接口操作日志双向留痕</span></div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="hero-foot">基于毫米波雷达的独居老人跌倒预警系统 · 惠州学院</div>
+    </section>
+
+    <section class="login-card">
+        <div class="login-kicker">SYSTEM LOGIN</div>
+        <h3>账号登录</h3>
+        <p class="sub">请输入账号、密码与图形验证码进入平台</p>
+
+        <form id="loginForm">
+            <div class="mb-3">
+                <label class="form-label" for="username">账号</label>
+                <input type="text" class="form-control" id="username" name="username" placeholder="请输入账号" autocomplete="off" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">密码</label>
+                <div class="password-wrap">
+                    <input type="password" class="form-control" id="password" name="password" placeholder="请输入密码" required>
+                    <button type="button" class="password-toggle" id="passwordToggle" tabindex="-1">显示</button>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="captcha">验证码</label>
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control" id="captcha" name="captcha" placeholder="4 位验证码" maxlength="4" autocomplete="off" required>
+                    <img id="captchaImg" class="captcha-img" alt="验证码" title="点击刷新">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100" id="loginBtn">登 录</button>
+        </form>
+
+        <div class="login-accounts">
+            <div>演示账号（密码均为 123456，点击填入）</div>
+            <div class="account-chips">
+                <button type="button" class="account-chip" data-account="admin">admin · 管理员</button>
+                <button type="button" class="account-chip" data-account="nurse01">nurse01 · 护理员</button>
+                <button type="button" class="account-chip" data-account="family01">family01 · 家属</button>
+            </div>
+        </div>
+    </section>
+</div>
+</div>
+
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/common.js?v=20261228c8}"></script>
+<script>
+    let captchaKey = '';
+
+    async function loadCaptcha() {
+        const data = await fg.api.get('/api/auth/captcha');
+        captchaKey = data.captchaKey;
+        document.getElementById('captchaImg').src = 'data:image/jpeg;base64,' + data.image;
+        document.getElementById('captcha').value = '';
+    }
+
+    document.getElementById('captchaImg').addEventListener('click', function () {
+        fg.guard(loadCaptcha());
+    });
+
+    document.getElementById('passwordToggle').addEventListener('click', function () {
+        const input = document.getElementById('password');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.textContent = show ? '隐藏' : '显示';
+    });
+
+    document.querySelectorAll('.account-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            document.getElementById('username').value = chip.dataset.account;
+            document.getElementById('password').value = '123456';
+            document.getElementById('captcha').focus();
+        });
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const btn = document.getElementById('loginBtn');
+        btn.disabled = true;
+        btn.textContent = '登录中...';
+        const body = {
+            username: document.getElementById('username').value.trim(),
+            password: document.getElementById('password').value,
+            captcha: document.getElementById('captcha').value.trim(),
+            captchaKey: captchaKey
+        };
+        try {
+            await fg.api.post('/api/auth/login', body);
+            window.location.href = '/';
+        } catch (error) {
+            fg.toast(error.message, true);
+            btn.disabled = false;
+            btn.textContent = '登 录';
+            await loadCaptcha();
+        }
+    });
+
+    fg.guard(loadCaptcha());
+</script>
+</body>
+</html>

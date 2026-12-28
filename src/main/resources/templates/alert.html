@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('预警通知')"></head>
+<body>
+
+<div class="app-shell">
+
+<div th:replace="fragments/layout :: sidebar('alert')"></div>
+
+<main class="content">
+    <div th:replace="fragments/layout :: topbar('预警通知')"></div>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="filter-bar">
+                <div>
+                    <label class="form-label" for="confirmStatus">确认状态</label>
+                    <select class="form-select" id="confirmStatus">
+                        <option value="">全部</option>
+                        <option value="PENDING">待确认</option>
+                        <option value="CONFIRMED">已确认</option>
+                        <option value="REJECTED">已驳回</option>
+                        <option value="ESCALATED">已升级</option>
+                    </select>
+                </div>
+                <div style="min-width: 300px;">
+                    <label class="form-label" for="remark">处置备注（确认 / 驳回时写入时间线）</label>
+                    <input type="text" class="form-control" id="remark" placeholder="例如：护理员已现场核实">
+                </div>
+                <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
+                <button type="button" class="btn btn-outline-secondary" id="resetBtn">重置</button>
+            </div>
+            <div class="text-muted small mt-2" id="policyTip"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5 align-self-start">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">待确认预警</span>
+                    <span class="text-muted small" id="pendingTip"></span>
+                </div>
+                <div class="panel-body">
+                    <div class="alert-list" id="pendingList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">事件详情</span>
+                    <a class="btn btn-sm btn-outline-secondary" id="detailLink" href="/event">打开事件详情</a>
+                </div>
+                <div class="panel-body">
+                    <table class="table table-bordered" id="eventTable">
+                        <tbody></tbody>
+                    </table>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary" id="confirmBtn">确认预警</button>
+                        <button type="button" class="btn btn-secondary" id="rejectBtn">驳回预警</button>
+                        <button type="button" class="btn btn-danger" id="escalateBtn">升级至家属</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header"><span class="panel-title">处置时间线</span></div>
+                <div class="panel-body">
+                    <ul class="timeline" id="timelineList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">预警列表</span>
+            <div class="panel-tools">
+                <span class="text-muted small" id="totalTip"></span>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="exportBtn">导出 CSV</button>
+            </div>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>事件编号</th>
+                        <th>老人</th>
+                        <th>事件时间</th>
+                        <th>预警类型</th>
+                        <th>接收人</th>
+                        <th>发送状态</th>
+                        <th>确认状态</th>
+                        <th>确认人</th>
+                        <th>确认时间</th>
+                        <th>升级对象</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="alertBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/common.js?v=20261228c8}"></script>
+<script>
+    let cache = [];
+    let pending = [];
+    let selectedEventId = null;
+    let policy = {timeoutSeconds: 1800, escalateTo: 'family01'};
+
+    function pad(n) {
+        return fg.pad(n);
+    }
+
+    function remainSeconds(alert) {
+        const created = new Date(String(alert.createTime).replace(' ', 'T'));
+        return policy.timeoutSeconds - Math.floor((Date.now() - created.getTime()) / 1000);
+    }
+
+    function remainText(alert) {
+        const seconds = remainSeconds(alert);
+        if (seconds <= 0) {
+            return '已超时';
+        }
+        return Math.floor(seconds / 60) + ' 分 ' + pad(seconds % 60) + ' 秒';
+    }
+
+    function remainRatio(alert) {
+        return Math.max(0, Math.min(100, Math.round(remainSeconds(alert) * 100 / (policy.timeoutSeconds || 1800))));
+    }
+
+    async function loadPolicy() {
+        policy = await fg.api.get('/api/alert/policy');
+        document.getElementById('policyTip').textContent =
+            '预警确认时限 ' + policy.timeoutSeconds + ' 秒，超时未确认由定时任务自动升级至 ' + policy.escalateTo;
+    }
+
+    async function loadList() {
+        const params = {confirmStatus: document.getElementById('confirmStatus').value};
+        cache = await fg.api.get('/api/alert' + fg.qs(params));
+        document.getElementById('totalTip').textContent = '共 ' + cache.length + ' 条';
+        render();
+        await loadPending();
+    }
+
+    async function loadPending() {
+        pending = await fg.api.get('/api/alert?confirmStatus=PENDING');
+        document.getElementById('pendingTip').textContent = '共 ' + pending.length + ' 条待确认';
+        if (pending.length > 0 && !pending.some(function (a) {
+            return a.eventId === selectedEventId;
+        })) {
+            selectedEventId = pending[0].eventId;
+        }
+        if (pending.length === 0) {
+            selectedEventId = null;
+        }
+        renderPending();
+        await loadDetail();
+    }
+
+    function renderPending() {
+        document.getElementById('pendingList').innerHTML = pending.length === 0
+            ? '<div class="empty-tip">暂无待确认预警</div>'
+            : pending.map(function (a) {
+                const overdue = remainSeconds(a) <= 0;
+                const ratio = remainRatio(a);
+                return '<div class="alert-item' + (a.eventId === selectedEventId ? ' active' : '') + '"' +
+                    ' onclick="selectEvent(' + a.eventId + ')">' +
+                    '<div class="d-flex justify-content-between align-items-center">' +
+                    '<span><strong class="mono">' + fg.esc(a.eventNo) + '</strong> · ' + fg.esc(a.elderName) + '</span>' +
+                    fg.toneBadge(overdue ? '已超时' : '待确认', overdue ? 'danger' : 'warning') +
+                    '</div>' +
+                    '<div class="d-flex justify-content-between align-items-center mt-1">' +
+                    '<span class="text-muted small">事件时间 ' + fg.fmtTime(a.eventTime) + '</span>' +
+                    '<span class="small">剩余 <span class="remain' + (overdue ? ' overdue' : '') + '"' +
+                    ' data-event-id="' + a.eventId + '">' + remainText(a) + '</span></span>' +
+                    '</div>' +
+                    '<div class="progress progress-thin mt-2"><div class="progress-bar" style="width:' + ratio + '%"></div></div>' +
+                    '</div>';
+            }).join('');
+    }
+
+    function tick() {
+        document.querySelectorAll('#pendingList .remain').forEach(function (el) {
+            const eventId = Number(el.dataset.eventId);
+            const alert = pending.find(function (a) {
+                return a.eventId === eventId;
+            });
+            if (!alert) {
+                return;
+            }
+            const overdue = remainSeconds(alert) <= 0;
+            el.textContent = remainText(alert);
+            el.classList.toggle('overdue', overdue);
+            const bar = el.closest('.alert-item').querySelector('.progress-bar');
+            if (bar) {
+                bar.style.width = remainRatio(alert) + '%';
+            }
+        });
+    }
+
+    async function selectEvent(eventId) {
+        selectedEventId = eventId;
+        renderPending();
+        await loadDetail();
+    }
+
+    async function loadDetail() {
+        const table = document.querySelector('#eventTable tbody');
+        const buttons = ['confirmBtn', 'rejectBtn', 'escalateBtn'].map(function (id) {
+            return document.getElementById(id);
+        });
+        if (selectedEventId === null) {
+            table.innerHTML = '<tr><td class="empty-tip">请选择左侧待确认预警</td></tr>';
+            document.getElementById('timelineList').innerHTML = '<li class="text-muted">暂无记录</li>';
+            document.getElementById('detailLink').href = '/event';
+            buttons.forEach(function (button) {
+                button.disabled = true;
+            });
+            return;
+        }
+
+        const data = await fg.api.get('/api/event/' + selectedEventId);
+        const e = data.event;
+        const rows = [
+            ['事件编号', e.eventNo],
+            ['老人', e.elderName],
+            ['房间', e.roomNo],
+            ['设备编号', e.deviceNo],
+            ['发生时间', fg.fmtTime(e.eventTime)],
+            ['置信度', e.confidence],
+            ['来源', e.sourceType],
+            ['数据集录音编号', e.datasetRecordingId],
+            ['严重等级', fg.badge(fg.SEVERITY, e.severity)],
+            ['事件状态', fg.badge(fg.EVENT_STATUS, e.status)]
+        ];
+        table.innerHTML = rows.map(function (row) {
+            const raw = row[0].indexOf('等级') >= 0 || row[0].indexOf('状态') >= 0;
+            return '<tr><th>' + row[0] + '</th><td>' +
+                (raw ? row[1] : (row[0].indexOf('编号') >= 0 || row[0].indexOf('时间') >= 0 || row[0].indexOf('置信度') >= 0
+                    ? '<span class="mono">' + fg.esc(row[1]) + '</span>' : fg.esc(row[1]))) + '</td></tr>';
+        }).join('');
+
+        const timeline = data.timeline || [];
+        document.getElementById('timelineList').innerHTML = timeline.length === 0
+            ? '<li class="text-muted">暂无记录</li>'
+            : timeline.map(fg.timelineHtml).join('');
+
+        document.getElementById('detailLink').href = '/event/' + selectedEventId;
+        const actionable = pending.some(function (a) {
+            return a.eventId === selectedEventId;
+        });
+        buttons.forEach(function (button) {
+            button.disabled = !actionable;
+        });
+    }
+
+    function render() {
+        document.getElementById('alertBody').innerHTML = cache.length === 0
+            ? '<tr><td colspan="11" class="empty-tip">暂无数据</td></tr>'
+            : cache.map(function (a) {
+                const isPending = a.confirmStatus === 'PENDING';
+                return '<tr>' +
+                    '<td class="mono"><a href="/event/' + a.eventId + '">' + fg.esc(a.eventNo) + '</a></td>' +
+                    '<td>' + fg.esc(a.elderName) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(a.eventTime) + '</td>' +
+                    '<td>' + fg.esc(a.alertType) + '</td>' +
+                    '<td>' + fg.esc(a.receiver) + '</td>' +
+                    '<td>' + fg.esc(a.sendStatus) + '</td>' +
+                    '<td>' + fg.badge(fg.ALERT_STATUS, a.confirmStatus) + '</td>' +
+                    '<td>' + fg.esc(a.confirmBy) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(a.confirmTime) + '</td>' +
+                    '<td>' + fg.esc(a.escalateTo) + '</td>' +
+                    '<td>' + (isPending
+                        ? '<button class="btn btn-sm btn-success me-1" onclick="confirmAlert(' + a.eventId + ', \'confirm\')">确认</button>' +
+                          '<button class="btn btn-sm btn-secondary me-1" onclick="confirmAlert(' + a.eventId + ', \'reject\')">驳回</button>' +
+                          '<button class="btn btn-sm btn-danger" onclick="escalateAlert(' + a.eventId + ')">升级</button>'
+                        : '<span class="text-muted small">已处置</span>') +
+                    '</td></tr>';
+            }).join('');
+    }
+
+    async function confirmAlert(eventId, action) {
+        try {
+            await fg.api.post('/api/alert/confirm', {
+                eventId: eventId,
+                action: action,
+                remark: document.getElementById('remark').value.trim()
+            });
+            fg.toast(action === 'confirm' ? '预警已确认' : '预警已驳回');
+            await loadList();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    }
+
+    async function escalateAlert(eventId) {
+        if (!await fg.confirmDialog('确认将该预警升级至家属？', '升级预警')) {
+            return;
+        }
+        try {
+            await fg.api.post('/api/alert/event/' + eventId + '/escalate', {});
+            fg.toast('预警已升级');
+            await loadList();
+        } catch (error) {
+            fg.toast(error.message, true);
+        }
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+        fg.guard(confirmAlert(selectedEventId, 'confirm'));
+    });
+
+    document.getElementById('rejectBtn').addEventListener('click', function () {
+        fg.guard(confirmAlert(selectedEventId, 'reject'));
+    });
+
+    document.getElementById('escalateBtn').addEventListener('click', function () {
+        fg.guard(escalateAlert(selectedEventId));
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', function () {
+        fg.guard(loadList());
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        document.getElementById('confirmStatus').value = '';
+        document.getElementById('remark').value = '';
+        fg.guard(loadList());
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        fg.exportCsv('预警记录.csv',
+            ['事件编号', '老人', '事件时间', '预警类型', '接收人', '发送状态', '确认状态', '确认人', '确认时间', '升级对象'],
+            cache.map(function (a) {
+                return [a.eventNo, a.elderName, fg.fmtTime(a.eventTime), a.alertType, a.receiver,
+                    a.sendStatus, a.confirmStatus, a.confirmBy, fg.fmtTime(a.confirmTime), a.escalateTo];
+            }));
+    });
+
+    fg.guard(loadPolicy().then(loadList));
+    window.setInterval(tick, 1000);
+    window.setInterval(function () {
+        loadPending().catch(function () {
+        });
+    }, 15000);
+</script>
+</div>
+</body>
+</html>

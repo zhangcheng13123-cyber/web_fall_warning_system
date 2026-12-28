@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hzu.fallguard.mapper.ElderMapper">
+
+    <sql id="Base_Column_List">
+        id, name, gender, birth_date, room_no, bed_no, guardian_name, guardian_phone,
+        guardian_email, medical_note, status, create_time, update_time
+    </sql>
+
+    <select id="findAll" resultType="com.hzu.fallguard.entity.Elder">
+        SELECT <include refid="Base_Column_List"/>
+        FROM elder
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%')
+                OR room_no LIKE CONCAT('%', #{keyword}, '%')
+                OR guardian_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id
+    </select>
+
+    <select id="findById" resultType="com.hzu.fallguard.entity.Elder">
+        SELECT <include refid="Base_Column_List"/> FROM elder WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO elder (name, gender, birth_date, room_no, bed_no, guardian_name,
+                           guardian_phone, guardian_email, medical_note, status)
+        VALUES (#{name}, #{gender}, #{birthDate}, #{roomNo}, #{bedNo}, #{guardianName},
+                #{guardianPhone}, #{guardianEmail}, #{medicalNote},
+                <choose>
+                    <when test="status != null">#{status}</when>
+                    <otherwise>1</otherwise>
+                </choose>)
+    </insert>
+
+    <update id="update">
+        UPDATE elder
+        SET name           = #{name},
+            gender         = #{gender},
+            birth_date     = #{birthDate},
+            room_no        = #{roomNo},
+            bed_no         = #{bedNo},
+            guardian_name  = #{guardianName},
+            guardian_phone = #{guardianPhone},
+            guardian_email = #{guardianEmail},
+            medical_note   = #{medicalNote},
+            status         = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM elder WHERE id = #{id}
+    </delete>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM elder
+        <where>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('操作日志')"></head>
+<body>
+
+<div class="app-shell">
+
+<div th:replace="fragments/layout :: sidebar('log')"></div>
+
+<main class="content">
+    <div th:replace="fragments/layout :: topbar('操作日志')"></div>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="filter-bar">
+                <div>
+                    <label class="form-label" for="username">操作账号</label>
+                    <input type="text" class="form-control" id="username" placeholder="账号">
+                </div>
+                <div>
+                    <label class="form-label" for="startTime">开始时间</label>
+                    <input type="datetime-local" class="form-control" id="startTime">
+                </div>
+                <div>
+                    <label class="form-label" for="endTime">结束时间</label>
+                    <input type="datetime-local" class="form-control" id="endTime">
+                </div>
+                <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
+                <button type="button" class="btn btn-outline-secondary" id="resetBtn">重置</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">审计记录</span>
+            <div class="panel-tools">
+                <span class="text-muted small" id="totalTip"></span>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="exportBtn">导出 CSV</button>
+            </div>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>账号</th>
+                        <th>操作</th>
+                        <th>请求方法</th>
+                        <th>请求参数</th>
+                        <th>IP</th>
+                        <th>耗时（毫秒）</th>
+                        <th>记录时间</th>
+                    </tr>
+                    </thead>
+                    <tbody id="logBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/common.js?v=20261228c8}"></script>
+<script>
+    let cache = [];
+
+    function toParam(value) {
+        if (!value) {
+            return '';
+        }
+        const text = value.replace('T', ' ');
+        return text.length === 16 ? text + ':00' : text;
+    }
+
+    async function loadList() {
+        const params = {
+            username: document.getElementById('username').value.trim(),
+            startTime: toParam(document.getElementById('startTime').value),
+            endTime: toParam(document.getElementById('endTime').value)
+        };
+        cache = await fg.api.get('/api/log' + fg.qs(params));
+        document.getElementById('totalTip').textContent = '最多显示 500 条，当前 ' + cache.length + ' 条';
+        document.getElementById('logBody').innerHTML = cache.length === 0
+            ? '<tr><td colspan="8" class="empty-tip">暂无数据</td></tr>'
+            : cache.map(function (l) {
+                const slow = Number(l.costMs) >= 500;
+                return '<tr>' +
+                    '<td>' + l.id + '</td>' +
+                    '<td class="mono"><strong>' + fg.esc(l.username) + '</strong></td>' +
+                    '<td>' + fg.toneBadge(l.operation, 'primary') + '</td>' +
+                    '<td class="mono small">' + fg.esc(l.method) + '</td>' +
+                    '<td class="text-truncate mono" style="max-width: 260px;" title="' + fg.esc(l.params) + '">' +
+                    fg.esc(l.params) + '</td>' +
+                    '<td class="mono">' + fg.esc(l.ip) + '</td>' +
+                    '<td class="mono">' + (slow ? fg.toneBadge(l.costMs, 'warning') : fg.esc(l.costMs)) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(l.createTime) + '</td>' +
+                    '</tr>';
+            }).join('');
+    }
+
+    document.getElementById('username').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') fg.guard(loadList());
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', function () {
+        fg.guard(loadList());
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        ['username', 'startTime', 'endTime'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        fg.guard(loadList());
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        fg.exportCsv('操作日志.csv',
+            ['ID', '账号', '操作', '请求方法', '请求参数', 'IP', '耗时（毫秒）', '记录时间'],
+            cache.map(function (l) {
+                return [l.id, l.username, l.operation, l.method, l.params, l.ip, l.costMs, fg.fmtTime(l.createTime)];
+            }));
+    });
+
+    fg.guard(loadList());
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hzu.fallguard.mapper.DatasetManifestMapper">
+
+    <sql id="Base_Column_List">
+        id, dataset_name, source_url, source_sha256, split_group, protocol,
+        subject_ids, recording_count, import_time
+    </sql>
+
+    <select id="findAll" resultType="com.hzu.fallguard.entity.DatasetManifest">
+        SELECT <include refid="Base_Column_List"/>
+        FROM dataset_manifest
+        <where>
+            <if test="splitGroup != null and splitGroup != ''">
+                AND split_group = #{splitGroup}
+            </if>
+        </where>
+        ORDER BY id
+    </select>
+
+    <select id="findById" resultType="com.hzu.fallguard.entity.DatasetManifest">
+        SELECT <include refid="Base_Column_List"/> FROM dataset_manifest WHERE id = #{id}
+    </select>
+
+    <select id="findByGroupAndProtocol" resultType="com.hzu.fallguard.entity.DatasetManifest">
+        SELECT <include refid="Base_Column_List"/>
+        FROM dataset_manifest
+        WHERE split_group = #{splitGroup} AND protocol = #{protocol}
+    </select>
+
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dataset_manifest (dataset_name, source_url, source_sha256, split_group,
+                                      protocol, subject_ids, recording_count)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.datasetName}, #{item.sourceUrl}, #{item.sourceSha256}, #{item.splitGroup},
+             #{item.protocol}, #{item.subjectIds}, #{item.recordingCount})
+        </foreach>
+    </insert>
+
+    <update id="update">
+        UPDATE dataset_manifest
+        SET dataset_name    = #{datasetName},
+            source_url      = #{sourceUrl},
+            source_sha256   = #{sourceSha256},
+            subject_ids     = #{subjectIds},
+            recording_count = #{recordingCount},
+            import_time     = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteAll">
+        DELETE FROM dataset_manifest
+    </delete>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM dataset_manifest
+    </select>
+
+</mapper>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('跌倒事件')"></head>
+<body>
+
+<div class="app-shell">
+
+<div th:replace="fragments/layout :: sidebar('event')"></div>
+
+<main class="content">
+    <div th:replace="fragments/layout :: topbar('跌倒事件')"></div>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="filter-bar">
+                <div>
+                    <label class="form-label" for="eventNo">事件编号</label>
+                    <input type="text" class="form-control" id="eventNo" placeholder="EV 开头编号">
+                </div>
+                <div>
+                    <label class="form-label" for="elderName">老人姓名</label>
+                    <input type="text" class="form-control" id="elderName" placeholder="姓名">
+                </div>
+                <div>
+                    <label class="form-label" for="status">事件状态</label>
+                    <select class="form-select" id="status">
+                        <option value="">全部</option>
+                        <option value="PENDING">待处理</option>
+                        <option value="CONFIRMED">已确认</option>
+                        <option value="REJECTED">已驳回</option>
+                        <option value="ARCHIVED">已归档</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="startTime">开始时间</label>
+                    <input type="datetime-local" class="form-control" id="startTime">
+                </div>
+                <div>
+                    <label class="form-label" for="endTime">结束时间</label>
+                    <input type="datetime-local" class="form-control" id="endTime">
+                </div>
+                <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
+                <button type="button" class="btn btn-outline-secondary" id="resetBtn">重置</button>
+            </div>
+            <div class="fg-chip-row mt-3" id="statusChips">
+                <button type="button" class="fg-chip active" data-status="">全部</button>
+                <button type="button" class="fg-chip" data-status="PENDING">待处理</button>
+                <button type="button" class="fg-chip" data-status="CONFIRMED">已确认</button>
+                <button type="button" class="fg-chip" data-status="REJECTED">已驳回</button>
+                <button type="button" class="fg-chip" data-status="ARCHIVED">已归档</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-title">事件列表</span>
+            <div class="panel-tools">
+                <span class="text-muted small" id="totalTip"></span>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="exportBtn">导出 CSV</button>
+            </div>
+        </div>
+        <div class="panel-body p-0">
+            <div class="table-wrap">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>事件编号</th>
+                        <th>老人</th>
+                        <th>房间</th>
+                        <th>设备</th>
+                        <th>发生时间</th>
+                        <th>置信度</th>
+                        <th>来源</th>
+                        <th>等级</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="eventBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/common.js?v=20261228c8}"></script>
+<script>
+    let cache = [];
+
+    function toParam(value) {
+        if (!value) {
+            return '';
+        }
+        const text = value.replace('T', ' ');
+        return text.length === 16 ? text + ':00' : text;
+    }
+
+    function syncChips() {
+        const value = document.getElementById('status').value;
+        document.querySelectorAll('#statusChips .fg-chip').forEach(function (chip) {
+            chip.classList.toggle('active', chip.dataset.status === value);
+        });
+    }
+
+    async function loadList() {
+        const params = {
+            eventNo: document.getElementById('eventNo').value.trim(),
+            elderName: document.getElementById('elderName').value.trim(),
+            status: document.getElementById('status').value,
+            startTime: toParam(document.getElementById('startTime').value),
+            endTime: toParam(document.getElementById('endTime').value)
+        };
+        cache = await fg.api.get('/api/event' + fg.qs(params));
+        syncChips();
+        document.getElementById('totalTip').textContent = '共 ' + cache.length + ' 条';
+        document.getElementById('eventBody').innerHTML = cache.length === 0
+            ? '<tr><td colspan="10" class="empty-tip">暂无数据</td></tr>'
+            : cache.map(function (e) {
+                return '<tr>' +
+                    '<td class="mono">' + fg.esc(e.eventNo) + '</td>' +
+                    '<td>' + fg.esc(e.elderName) + '</td>' +
+                    '<td>' + fg.esc(e.roomNo) + '</td>' +
+                    '<td class="mono">' + fg.esc(e.deviceNo) + '</td>' +
+                    '<td class="mono">' + fg.fmtTime(e.eventTime) + '</td>' +
+                    '<td class="mono">' + fg.esc(e.confidence) + '</td>' +
+                    '<td>' + fg.esc(e.sourceType) + '</td>' +
+                    '<td>' + fg.badge(fg.SEVERITY, e.severity) + '</td>' +
+                    '<td>' + fg.badge(fg.EVENT_STATUS, e.status) + '</td>' +
+                    '<td><a class="btn btn-sm btn-outline-primary" href="/event/' + e.id + '">详情</a></td>' +
+                    '</tr>';
+            }).join('');
+    }
+
+    document.getElementById('status').addEventListener('change', function () {
+        fg.guard(loadList());
+    });
+
+    document.querySelectorAll('#statusChips .fg-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            document.getElementById('status').value = chip.dataset.status;
+            fg.guard(loadList());
+        });
+    });
+
+    document.querySelectorAll('.filter-bar input').forEach(function (input) {
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                fg.guard(loadList());
+            }
+        });
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        fg.exportCsv('跌倒事件列表.csv',
+            ['事件编号', '老人', '房间', '设备', '发生时间', '置信度', '来源', '等级', '状态'],
+            cache.map(function (e) {
+                return [e.eventNo, e.elderName, e.roomNo, e.deviceNo, fg.fmtTime(e.eventTime),
+                    e.confidence, e.sourceType, e.severity, e.status];
+            }));
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', function () {
+        fg.guard(loadList());
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        ['eventNo', 'elderName', 'status', 'startTime', 'endTime'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        fg.guard(loadList());
+    });
+
+    fg.guard(loadList());
+</script>
+</div>
+</body>
+</html>
